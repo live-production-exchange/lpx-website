@@ -115,7 +115,7 @@ body {
 }
 
 /* Responsive content images & caution spacing */
-.bd-content img {
+.bd-content img:not(.carousel-logo-img) {
     max-width: 100%;
     height: auto;
 }
@@ -145,15 +145,17 @@ body {
 .logo-carousel-container:hover .logo-carousel-track {
     animation-play-state: paused;
 }
-.carousel-logo-img {
+.logo-carousel-track .carousel-logo-img {
     height: 52px;
     width: auto;
+    max-width: none;
+    flex-shrink: 0;
     filter: grayscale(100%) opacity(70%);
     transition: filter 0.3s ease-in-out;
     -webkit-user-drag: none;
     user-drag: none;
 }
-.carousel-logo-img-sm {
+.logo-carousel-track .carousel-logo-img-sm {
     height: 40px;
 }
 .carousel-logo-link:hover .carousel-logo-img {
