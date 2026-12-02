@@ -31,9 +31,9 @@
   repeat: 4
   compact: false
   logos:
-    - src: /assets/logos/wbd.svg
-      alt: Warner Bros. Discovery
-      url: https://wbd.com/
+    - src: /assets/logos/cnn.svg
+      alt: CNN
+      url: https://www.cnn.com/
     - src: /assets/logos/bbc.svg
       alt: BBC
       url: https://www.bbc.co.uk/
@@ -72,7 +72,7 @@
       linkedin: https://www.linkedin.com/in/ian-mclaren-053908b/
     - name: JJ Eynon
       role: Director of Engineering
-      org: Warner Bros. Discovery
+      org: CNN
       linkedin: https://www.linkedin.com/in/jj-eynon-7820b51a/
     - name: Andrew Jolley
       role: Engineering Apprentice
