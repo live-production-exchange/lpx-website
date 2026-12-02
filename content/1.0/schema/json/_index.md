@@ -8,7 +8,7 @@ title: JSON Schema
 
 [Latest Version: DPP LPX JSON Schema 1.0](/dpp_lpx_schema_1_0.json)
 
-```
+```json
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "http://lpx.thedpp.com/json/lpx-schema_1_0.json",
@@ -125,12 +125,12 @@ title: JSON Schema
                       "eventStatus": {
                         "type": "string",
                         "title": "Event Status",
-                        "description": "Current status of live event. Suggested values are from https://cv.iptc.org/newscodes/eventstatus/",
+                        "description": "Current status of live event. Suggested values are from https://cv.iptc.org/newscodes/eventstatus/"
                       },
                       "plannedCoverageStatus": {
                         "type": "string",
                         "title": "Planned Coverage Status",
-                        "description": "Status of planned coverage. Suggested values are from https://cv.iptc.org/newscodes/eventoccurstatus/",
+                        "description": "Status of planned coverage. Suggested values are from https://cv.iptc.org/newscodes/eventoccurstatus/"
                       }
                     }
                   },

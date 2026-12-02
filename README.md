@@ -2,40 +2,39 @@
 
 The open-source standard for automating the exchange of live video metadata and scheduling across IP networks.
 
-**[Read the Documentation](https://live-production-exchange.github.io)** (or wherever your docs are hosted)
+**[Read the Documentation](https://liveproductionexchange.org/)**
 **[Join the Community on GitHub](https://github.com/live-production-exchange)**
 
 ## Overview
 
-LPX is evolving into an independent, open-source standard. It bridges the gap between live event producers, service providers, and broadcast technologies by replacing manual, high-touch legacy workflows with seamless machine-to-machine communication for live video content. 
+LPX is evolving into an independent, open-source standard. It bridges the gap between live event producers, service providers, and broadcast technologies by replacing manual, high-touch legacy workflows with seamless machine-to-machine communication for live video content.
 
 The standard leverages a metadata schema based on the proven IPTC **ninjs** standard for describing live feeds, schedules, and transport protocols.
 
 ## Documentation Site Development
 
-This repository contains the Astro + Starlight documentation site for LPX.
+This repository contains the Hugo + Bootstrap 5 documentation site (with Pagefind search) for LPX.
 
 ### Prerequisites
 
-- Node.js
+- Node.js (`>=26.0.0`)
 - npm
 
-### 🧞 Commands
+### Commands
 
 All commands are run from the root of the project, from a terminal:
 
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
+| Command | Action |
+| :--- | :--- |
+| `npm install` | Installs dev dependencies (`hugo-extended`, `pagefind`, `husky`, `commitlint`) |
+| `npm run dev` | Starts local Hugo dev server (default `http://localhost:1313`) |
+| `npm run build` | Builds the production site to `./public/` and indexes it with Pagefind |
 
 ### Contributing to the Docs
 
-1. Documentation pages are written in Markdown (`.md`) or MDX (`.mdx`).
-2. You can find all the content pages inside the `src/content/docs/` directory.
-3. Simply create or edit files in there to update the site. The navigation sidebar will automatically generate based on the folder structure and `astro.config.mjs` settings.
+1. Documentation pages are written in Markdown (`.md`) inside the `content/` directory (e.g. `content/1.0/` and `content/2.0/`).
+2. Custom layouts, partials, and shortcodes live in `layouts/`, shared data lives in `data/`, and custom styles/assets live in `static/`.
+3. Commits follow the Conventional Commits specification (enforced by Husky + Commitlint).
 
 ## License
 

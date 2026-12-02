@@ -1,0 +1,88 @@
+"1.0":
+  repeat: 2
+  compact: true
+  logos:
+    - src: /assets/logos/reuters.svg
+      alt: Reuters
+    - src: /assets/logos/wbd.svg
+      alt: Warner Bros Discovery
+    - src: /assets/logos/iptc.png
+      alt: IPTC
+    - src: /assets/logos/arqiva.svg
+      alt: Arqiva
+    - src: /assets/logos/dpp.jpg
+      alt: DPP
+    - src: /assets/logos/mrmxf.svg
+      alt: Mr MXF
+    - src: /assets/logos/bbc.svg
+      alt: BBC
+    - src: /assets/logos/nxtedition.png
+      alt: nxtedition
+    - src: /assets/logos/wolftech.png
+      alt: Wolftech
+    - src: /assets/logos/aws.svg
+      alt: AWS
+    - src: /assets/logos/cinnafilm.png
+      alt: Cinnafilm
+    - src: /assets/logos/haivision.png
+      alt: Haivision
+
+"2.0":
+  repeat: 4
+  compact: false
+  logos:
+    - src: /assets/logos/wbd.svg
+      alt: Warner Bros. Discovery
+      url: https://wbd.com/
+    - src: /assets/logos/bbc.svg
+      alt: BBC
+      url: https://www.bbc.co.uk/
+    - src: /assets/logos/reuters-imagen.png
+      alt: Reuters Imagen
+      url: https://imagen.io/
+    - src: /assets/logos/elliott-media.png
+      alt: Elliott Media
+      url: https://elliottmedia.co.uk/
+    - src: /assets/logos/markham-media.png
+      alt: Markham Media
+      url: https://markham.me.uk/
+    - src: /assets/logos/dpp.jpg
+      alt: DPP
+      url: https://www.thedpp.com/
+  contributors:
+    - name: James Elliott
+      role: Consultant
+      org: Elliott Media
+      linkedin: https://www.linkedin.com/in/elliottmedia/
+    - name: Richard Lynton-Evans
+      role: Lead Architect
+      org: BBC
+      linkedin: https://www.linkedin.com/in/richard-lynton-evans-5569b86/
+    - name: Dolan O'Toole
+      role: Senior Architect
+      org: BBC
+      linkedin: https://www.linkedin.com/in/dolan-o-toole-15520982/
+    - name: Matt Adshead
+      role: Senior Software Engineer
+      org: BBC
+      linkedin: https://www.linkedin.com/in/madshead/
+    - name: Ian McLaren
+      role: CTO
+      org: Reuters Imagen
+      linkedin: https://www.linkedin.com/in/ian-mclaren-053908b/
+    - name: JJ Eynon
+      role: Director of Engineering
+      org: Warner Bros. Discovery
+      linkedin: https://www.linkedin.com/in/jj-eynon-7820b51a/
+    - name: Andrew Jolley
+      role: Engineering Apprentice
+      org: BBC
+      linkedin: https://www.linkedin.com/in/andrew-jolley-08b639236/
+    - name: Paul Markham
+      role: Consultant
+      org: Markham Media
+      linkedin: https://www.linkedin.com/in/paulmarkham1/
+    - name: David Thompson
+      role: Technology Strategist
+      org: DPP
+      linkedin: https://www.linkedin.com/in/david-thompson-a11b5313/

@@ -1,0 +1,22 @@
+{{ $version := .Get "version" | default "2.0" }}
+{{ $entry := index hugo.Data.acknowledgements $version }}
+{{ if and $entry $entry.contributors }}
+<div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4 mt-2 mb-5">
+  {{ range $entry.contributors }}
+  <div class="col">
+    <div class="card h-100 shadow-sm border-0 bg-body-tertiary hover-card">
+      <div class="card-body">
+        <h5 class="card-title fw-bold text-primary mb-1 d-flex justify-content-between align-items-start">
+          {{ .name }}
+          {{ if .linkedin }}
+          <a href="{{ .linkedin }}" target="_blank" rel="noopener noreferrer" class="text-secondary" aria-label="{{ .name }} on LinkedIn"><i class="bi bi-linkedin" aria-hidden="true"></i></a>
+          {{ end }}
+        </h5>
+        <h6 class="card-subtitle mb-2 text-muted">{{ .role }}</h6>
+        <p class="card-text small fw-semibold">{{ .org }}</p>
+      </div>
+    </div>
+  </div>
+  {{ end }}
+</div>
+{{ end }}

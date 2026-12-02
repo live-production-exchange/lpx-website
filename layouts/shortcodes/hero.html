@@ -1,0 +1,9 @@
+<div class="text-center py-5">
+  <img src="{{ .Get "logo" | relURL }}" alt="{{ .Get "alt" | default "LPX Logo" }}" style="max-height: 200px;" class="mb-4 rounded shadow-sm">
+  <h1 class="display-4 fw-bold">{{ .Get "title" | default .Site.Title }}</h1>
+  <p class="lead mb-4">{{ .Get "lead" | default .Site.Params.description }}</p>
+  <div class="mt-4">
+    <a href="{{ printf "/%s/" .Site.Params.latest_version | relURL }}" class="btn btn-primary btn-lg px-4 me-md-2 fw-bold">Read the Docs</a>
+    <a href="{{ .Site.Params.github }}" class="btn btn-outline-secondary btn-lg px-4 fw-bold"><i class="bi bi-github me-2" aria-hidden="true"></i>View on GitHub</a>
+  </div>
+</div>

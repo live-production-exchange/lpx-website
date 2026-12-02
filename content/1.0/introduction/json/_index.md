@@ -2,34 +2,30 @@
 title: A Simple Example
 ---
 
+The following is an example of a simple LPX data exchange.
 
+[LPX Simple JSON Example](/1.0/introduction/json/lpx_simple_example.json)
 
-The following is an example of a simple LPX data exchange
-
-
-
-[LPX Simple JSON Example](lpx_simple_example.json)
-
-```
+```json
 {
   "data": {
     "liveEvents": {
       "events": [
         {
-	  "contentCreated": "2024-11-20T09:00:00.000Z",
+          "contentCreated": "2024-11-20T09:00:00.000Z",
           "copyrightHolder": "DPP",
           "copyrightNotice": "(c) 2024 DPP",
           "eventDetails": {
             "dates": {
               "startDate": "2024-11-20T09:30:00.000Z",
-              "endDate": "2024-11-20T11:30:00.000Z",
+              "endDate": "2024-11-20T11:30:00.000Z"
             },
             "eventStatus": "Completed"
           },
           "genre": [
             {
               "name": "Media and Entertainment"
-            },
+            }
           ],
           "headline": "DPP Leaders' Briefing Day 1",
           "id": "9d550709-b4e0-456c-984f-2fffe5729fca",
@@ -52,14 +48,12 @@ The following is an example of a simple LPX data exchange
               "aspectRatio": "16:9",
               "frameSize": "1920x1080",
               "minBitrate": "1500Kbps",
-              "maxBitrate": "4000kbps",
-                    }
-			]
-			}
-		]
-	}
+              "maxBitrate": "4000kbps"
+            }
+          ]
+        }
+      ]
+    }
   }
 }
 ```
-
-

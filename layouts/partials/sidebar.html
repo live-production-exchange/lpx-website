@@ -4,93 +4,109 @@
 </button>
 <nav class="collapse d-md-block bd-links" id="bd-docs-nav" aria-label="Docs navigation">
   {{ $currentVersion := index (split (strings.TrimPrefix "/" .RelPermalink) "/") 0 }}
-  {{ $versionPages := where .Site.Pages "Section" $currentVersion }}
-  
+  {{ $rel := .RelPermalink }}
+
   {{ if eq $currentVersion .Site.Params.alpha_version }}
+  {{ $alphaRoot := printf "/%s/" .Site.Params.alpha_version }}
+  {{ $alphaAbout := printf "/%s/about/" .Site.Params.alpha_version }}
+  {{ $alphaAck := printf "/%s/about/acknowledgements/" .Site.Params.alpha_version }}
   <ul class="list-unstyled mb-0 py-3 pt-md-1">
     <li class="mb-1">
-      <a class="d-inline-flex align-items-center rounded text-decoration-none {{ if eq .RelPermalink (printf "/%s/" .Site.Params.alpha_version) }}active{{ end }}" href="{{ "/{{ .Site.Params.alpha_version }}/" | relURL }}">Coming Soon (Alpha)</a>
+      <a class="d-inline-flex align-items-center rounded text-decoration-none{{ if eq $rel $alphaRoot }} active{{ end }}"{{ if eq $rel $alphaRoot }} aria-current="page"{{ end }} href="{{ $alphaRoot | relURL }}">Coming Soon (Alpha)</a>
+    </li>
+    <li class="mb-1">
+      <button type="button" class="btn d-inline-flex align-items-center rounded border-0" data-bs-toggle="collapse" data-bs-target="#alpha-about-collapse" aria-controls="alpha-about-collapse" aria-expanded="true">
+        About LPX
+      </button>
+      <div class="collapse show" id="alpha-about-collapse">
+        <ul class="btn-toggle-nav list-unstyled fw-normal pb-1 small">
+          <li><a href="{{ $alphaAbout | relURL }}" class="d-inline-flex align-items-center rounded text-decoration-none{{ if eq $rel $alphaAbout }} active{{ end }}"{{ if eq $rel $alphaAbout }} aria-current="page"{{ end }}>About</a></li>
+          <li><a href="{{ $alphaAck | relURL }}" class="d-inline-flex align-items-center rounded text-decoration-none{{ if eq $rel $alphaAck }} active{{ end }}"{{ if eq $rel $alphaAck }} aria-current="page"{{ end }}>Acknowledgements</a></li>
+        </ul>
+      </div>
     </li>
   </ul>
   {{ else }}
   <ul class="list-unstyled mb-0 py-3 pt-md-1">
     <!-- Introduction -->
     <li class="mb-1">
-      <button class="btn d-inline-flex align-items-center rounded border-0 collapsed" data-bs-toggle="collapse" data-bs-target="#introduction-collapse" aria-expanded="true">
+      <button type="button" class="btn d-inline-flex align-items-center rounded border-0" data-bs-toggle="collapse" data-bs-target="#introduction-collapse" aria-controls="introduction-collapse" aria-expanded="true">
         Introduction
       </button>
       <div class="collapse show" id="introduction-collapse">
         <ul class="btn-toggle-nav list-unstyled fw-normal pb-1 small">
-          <li><a href="{{ "/1.0/introduction/" | relURL }}" class="d-inline-flex align-items-center rounded text-decoration-none">Introduction to DPP LPX</a></li>
-          <li><a href="{{ "/1.0/introduction/why/" | relURL }}" class="d-inline-flex align-items-center rounded text-decoration-none">Key Benefits</a></li>
-          <li><a href="{{ "/1.0/introduction/iptc/" | relURL }}" class="d-inline-flex align-items-center rounded text-decoration-none">DPP LPX and IPTC ninjs</a></li>
-          <li><a href="{{ "/1.0/introduction/model/" | relURL }}" class="d-inline-flex align-items-center rounded text-decoration-none">LPX Data Model</a></li>
-          <li><a href="{{ "/1.0/introduction/json/" | relURL }}" class="d-inline-flex align-items-center rounded text-decoration-none">A Simple Example</a></li>
-          <li><a href="{{ "/1.0/introduction/example/" | relURL }}" class="d-inline-flex align-items-center rounded text-decoration-none">LPX User Stories</a></li>
+          <li><a href="{{ "/1.0/introduction/" | relURL }}" class="d-inline-flex align-items-center rounded text-decoration-none{{ if eq $rel "/1.0/introduction/" }} active{{ end }}"{{ if eq $rel "/1.0/introduction/" }} aria-current="page"{{ end }}>Introduction to DPP LPX</a></li>
+          <li><a href="{{ "/1.0/introduction/why/" | relURL }}" class="d-inline-flex align-items-center rounded text-decoration-none{{ if eq $rel "/1.0/introduction/why/" }} active{{ end }}"{{ if eq $rel "/1.0/introduction/why/" }} aria-current="page"{{ end }}>Key Benefits</a></li>
+          <li><a href="{{ "/1.0/introduction/iptc/" | relURL }}" class="d-inline-flex align-items-center rounded text-decoration-none{{ if eq $rel "/1.0/introduction/iptc/" }} active{{ end }}"{{ if eq $rel "/1.0/introduction/iptc/" }} aria-current="page"{{ end }}>DPP LPX and IPTC ninjs</a></li>
+          <li><a href="{{ "/1.0/introduction/model/" | relURL }}" class="d-inline-flex align-items-center rounded text-decoration-none{{ if eq $rel "/1.0/introduction/model/" }} active{{ end }}"{{ if eq $rel "/1.0/introduction/model/" }} aria-current="page"{{ end }}>LPX Data Model</a></li>
+          <li><a href="{{ "/1.0/introduction/json/" | relURL }}" class="d-inline-flex align-items-center rounded text-decoration-none{{ if eq $rel "/1.0/introduction/json/" }} active{{ end }}"{{ if eq $rel "/1.0/introduction/json/" }} aria-current="page"{{ end }}>A Simple Example</a></li>
+          <li><a href="{{ "/1.0/introduction/example/" | relURL }}" class="d-inline-flex align-items-center rounded text-decoration-none{{ if eq $rel "/1.0/introduction/example/" }} active{{ end }}"{{ if eq $rel "/1.0/introduction/example/" }} aria-current="page"{{ end }}>LPX User Stories</a></li>
         </ul>
       </div>
     </li>
-    
+
     <!-- Schema -->
     <li class="mb-1">
-      <button class="btn d-inline-flex align-items-center rounded border-0 collapsed" data-bs-toggle="collapse" data-bs-target="#schema-collapse" aria-expanded="true">
+      <button type="button" class="btn d-inline-flex align-items-center rounded border-0" data-bs-toggle="collapse" data-bs-target="#schema-collapse" aria-controls="schema-collapse" aria-expanded="true">
         LPX Metadata
       </button>
       <div class="collapse show" id="schema-collapse">
         <ul class="btn-toggle-nav list-unstyled fw-normal pb-1 small">
-          <li><a href="{{ "/1.0/schema/" | relURL }}" class="d-inline-flex align-items-center rounded text-decoration-none">LPX Metadata</a></li>
-          <li><a href="{{ "/1.0/schema/administrative/" | relURL }}" class="d-inline-flex align-items-center rounded text-decoration-none">Administrative Properties</a></li>
-          <li><a href="{{ "/1.0/schema/editorial/" | relURL }}" class="d-inline-flex align-items-center rounded text-decoration-none">Editorial Properties</a></li>
-          <li><a href="{{ "/1.0/schema/events/" | relURL }}" class="d-inline-flex align-items-center rounded text-decoration-none">Event Properties</a></li>
-          <li><a href="{{ "/1.0/schema/json/" | relURL }}" class="d-inline-flex align-items-center rounded text-decoration-none">JSON Schema</a></li>
-          <li><a href="{{ "/1.0/schema/renditions/" | relURL }}" class="d-inline-flex align-items-center rounded text-decoration-none">Rendition Properties</a></li>
-          <li><a href="{{ "/1.0/schema/rights/" | relURL }}" class="d-inline-flex align-items-center rounded text-decoration-none">Rights Properties</a></li>
+          <li><a href="{{ "/1.0/schema/" | relURL }}" class="d-inline-flex align-items-center rounded text-decoration-none{{ if eq $rel "/1.0/schema/" }} active{{ end }}"{{ if eq $rel "/1.0/schema/" }} aria-current="page"{{ end }}>LPX Metadata</a></li>
+          <li><a href="{{ "/1.0/schema/administrative/" | relURL }}" class="d-inline-flex align-items-center rounded text-decoration-none{{ if eq $rel "/1.0/schema/administrative/" }} active{{ end }}"{{ if eq $rel "/1.0/schema/administrative/" }} aria-current="page"{{ end }}>Administrative Properties</a></li>
+          <li><a href="{{ "/1.0/schema/editorial/" | relURL }}" class="d-inline-flex align-items-center rounded text-decoration-none{{ if eq $rel "/1.0/schema/editorial/" }} active{{ end }}"{{ if eq $rel "/1.0/schema/editorial/" }} aria-current="page"{{ end }}>Editorial Properties</a></li>
+          <li><a href="{{ "/1.0/schema/events/" | relURL }}" class="d-inline-flex align-items-center rounded text-decoration-none{{ if eq $rel "/1.0/schema/events/" }} active{{ end }}"{{ if eq $rel "/1.0/schema/events/" }} aria-current="page"{{ end }}>Event Properties</a></li>
+          <li><a href="{{ "/1.0/schema/json/" | relURL }}" class="d-inline-flex align-items-center rounded text-decoration-none{{ if eq $rel "/1.0/schema/json/" }} active{{ end }}"{{ if eq $rel "/1.0/schema/json/" }} aria-current="page"{{ end }}>JSON Schema</a></li>
+          <li><a href="{{ "/1.0/schema/renditions/" | relURL }}" class="d-inline-flex align-items-center rounded text-decoration-none{{ if eq $rel "/1.0/schema/renditions/" }} active{{ end }}"{{ if eq $rel "/1.0/schema/renditions/" }} aria-current="page"{{ end }}>Rendition Properties</a></li>
+          <li><a href="{{ "/1.0/schema/rights/" | relURL }}" class="d-inline-flex align-items-center rounded text-decoration-none{{ if eq $rel "/1.0/schema/rights/" }} active{{ end }}"{{ if eq $rel "/1.0/schema/rights/" }} aria-current="page"{{ end }}>Rights Properties</a></li>
         </ul>
       </div>
     </li>
-    
+
     <!-- Examples -->
     <li class="mb-1">
-      <button class="btn d-inline-flex align-items-center rounded border-0 collapsed" data-bs-toggle="collapse" data-bs-target="#examples-collapse" aria-expanded="true">
+      <button type="button" class="btn d-inline-flex align-items-center rounded border-0" data-bs-toggle="collapse" data-bs-target="#examples-collapse" aria-controls="examples-collapse" aria-expanded="true">
         Examples
       </button>
       <div class="collapse show" id="examples-collapse">
         <ul class="btn-toggle-nav list-unstyled fw-normal pb-1 small">
-          <li><a href="{{ "/1.0/examples/" | relURL }}" class="d-inline-flex align-items-center rounded text-decoration-none">Examples</a></li>
-          <li><a href="{{ "/1.0/examples/reuters/" | relURL }}" class="d-inline-flex align-items-center rounded text-decoration-none">Reuters Examples</a></li>
+          <li><a href="{{ "/1.0/examples/" | relURL }}" class="d-inline-flex align-items-center rounded text-decoration-none{{ if eq $rel "/1.0/examples/" }} active{{ end }}"{{ if eq $rel "/1.0/examples/" }} aria-current="page"{{ end }}>Examples</a></li>
+          <li><a href="{{ "/1.0/examples/reuters/" | relURL }}" class="d-inline-flex align-items-center rounded text-decoration-none{{ if eq $rel "/1.0/examples/reuters/" }} active{{ end }}"{{ if eq $rel "/1.0/examples/reuters/" }} aria-current="page"{{ end }}>Reuters Examples</a></li>
+          <li><a href="{{ "/1.0/examples/reuters/example_event/" | relURL }}" class="d-inline-flex align-items-center rounded text-decoration-none{{ if eq $rel "/1.0/examples/reuters/example_event/" }} active{{ end }}"{{ if eq $rel "/1.0/examples/reuters/example_event/" }} aria-current="page"{{ end }}>Live Event</a></li>
+          <li><a href="{{ "/1.0/examples/reuters/cancelled_event/" | relURL }}" class="d-inline-flex align-items-center rounded text-decoration-none{{ if eq $rel "/1.0/examples/reuters/cancelled_event/" }} active{{ end }}"{{ if eq $rel "/1.0/examples/reuters/cancelled_event/" }} aria-current="page"{{ end }}>Cancelled Event</a></li>
+          <li><a href="{{ "/1.0/examples/reuters/planned_event/" | relURL }}" class="d-inline-flex align-items-center rounded text-decoration-none{{ if eq $rel "/1.0/examples/reuters/planned_event/" }} active{{ end }}"{{ if eq $rel "/1.0/examples/reuters/planned_event/" }} aria-current="page"{{ end }}>Upcoming Event</a></li>
         </ul>
       </div>
     </li>
-    
+
     <!-- APIs -->
     <li class="mb-1">
-      <button class="btn d-inline-flex align-items-center rounded border-0 collapsed" data-bs-toggle="collapse" data-bs-target="#apis-collapse" aria-expanded="true">
+      <button type="button" class="btn d-inline-flex align-items-center rounded border-0" data-bs-toggle="collapse" data-bs-target="#apis-collapse" aria-controls="apis-collapse" aria-expanded="true">
         Reference APIs
       </button>
       <div class="collapse show" id="apis-collapse">
         <ul class="btn-toggle-nav list-unstyled fw-normal pb-1 small">
-          <li><a href="{{ "/1.0/api/" | relURL }}" class="d-inline-flex align-items-center rounded text-decoration-none">APIs</a></li>
-          <li><a href="{{ "/1.0/api/graph/" | relURL }}" class="d-inline-flex align-items-center rounded text-decoration-none">GraphQL API</a></li>
-          <li><a href="{{ "/1.0/api/recommendations/" | relURL }}" class="d-inline-flex align-items-center rounded text-decoration-none">Recommendations</a></li>
-          <li><a href="{{ "/1.0/api/rest/" | relURL }}" class="d-inline-flex align-items-center rounded text-decoration-none">REST API</a></li>
+          <li><a href="{{ "/1.0/api/" | relURL }}" class="d-inline-flex align-items-center rounded text-decoration-none{{ if eq $rel "/1.0/api/" }} active{{ end }}"{{ if eq $rel "/1.0/api/" }} aria-current="page"{{ end }}>APIs</a></li>
+          <li><a href="{{ "/1.0/api/graph/" | relURL }}" class="d-inline-flex align-items-center rounded text-decoration-none{{ if eq $rel "/1.0/api/graph/" }} active{{ end }}"{{ if eq $rel "/1.0/api/graph/" }} aria-current="page"{{ end }}>GraphQL API</a></li>
+          <li><a href="{{ "/1.0/api/recommendations/" | relURL }}" class="d-inline-flex align-items-center rounded text-decoration-none{{ if eq $rel "/1.0/api/recommendations/" }} active{{ end }}"{{ if eq $rel "/1.0/api/recommendations/" }} aria-current="page"{{ end }}>Recommendations</a></li>
+          <li><a href="{{ "/1.0/api/rest/" | relURL }}" class="d-inline-flex align-items-center rounded text-decoration-none{{ if eq $rel "/1.0/api/rest/" }} active{{ end }}"{{ if eq $rel "/1.0/api/rest/" }} aria-current="page"{{ end }}>REST API</a></li>
         </ul>
       </div>
     </li>
 
     <!-- About -->
     <li class="mb-1">
-      <button class="btn d-inline-flex align-items-center rounded border-0 collapsed" data-bs-toggle="collapse" data-bs-target="#about-collapse" aria-expanded="true">
+      <button type="button" class="btn d-inline-flex align-items-center rounded border-0" data-bs-toggle="collapse" data-bs-target="#about-collapse" aria-controls="about-collapse" aria-expanded="true">
         About LPX
       </button>
       <div class="collapse show" id="about-collapse">
         <ul class="btn-toggle-nav list-unstyled fw-normal pb-1 small">
-          <li><a href="{{ "/1.0/about/" | relURL }}" class="d-inline-flex align-items-center rounded text-decoration-none">About</a></li>
-          <li><a href="{{ "/1.0/about/acknowledgements/" | relURL }}" class="d-inline-flex align-items-center rounded text-decoration-none">Acknowledgements</a></li>
-          <li><a href="{{ "/1.0/about/license/" | relURL }}" class="d-inline-flex align-items-center rounded text-decoration-none">License</a></li>
+          <li><a href="{{ "/1.0/about/" | relURL }}" class="d-inline-flex align-items-center rounded text-decoration-none{{ if eq $rel "/1.0/about/" }} active{{ end }}"{{ if eq $rel "/1.0/about/" }} aria-current="page"{{ end }}>About</a></li>
+          <li><a href="{{ "/1.0/about/acknowledgements/" | relURL }}" class="d-inline-flex align-items-center rounded text-decoration-none{{ if eq $rel "/1.0/about/acknowledgements/" }} active{{ end }}"{{ if eq $rel "/1.0/about/acknowledgements/" }} aria-current="page"{{ end }}>Acknowledgements</a></li>
+          <li><a href="{{ "/1.0/about/license/" | relURL }}" class="d-inline-flex align-items-center rounded text-decoration-none{{ if eq $rel "/1.0/about/license/" }} active{{ end }}"{{ if eq $rel "/1.0/about/license/" }} aria-current="page"{{ end }}>License</a></li>
         </ul>
       </div>
     </li>
   </ul>
   {{ end }}
 </nav>
-

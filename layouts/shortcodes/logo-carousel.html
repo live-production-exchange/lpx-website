@@ -1,0 +1,22 @@
+{{ $version := .Get "version" | default "1.0" }}
+{{ $entry := index hugo.Data.acknowledgements $version }}
+{{ if $entry }}
+{{ $repeat := $entry.repeat | default 2 }}
+{{ $imgClass := cond $entry.compact "carousel-logo-img carousel-logo-img-sm" "carousel-logo-img" }}
+<div class="logo-carousel-container">
+  <div class="logo-carousel-track">
+    {{ range $copy := seq $repeat }}
+      {{ $isClone := gt $copy 1 }}
+      {{ range $entry.logos }}
+        {{ if .url }}
+          <a href="{{ .url }}" target="_blank" rel="noopener noreferrer" class="carousel-logo-link"{{ if $isClone }} aria-hidden="true" tabindex="-1"{{ end }}>
+            <img src="{{ .src | relURL }}" alt="{{ if $isClone }}{{ else }}{{ .alt }}{{ end }}" class="{{ $imgClass }}" draggable="false">
+          </a>
+        {{ else }}
+          <img src="{{ .src | relURL }}" alt="{{ if $isClone }}{{ else }}{{ .alt }}{{ end }}" class="{{ $imgClass }}" draggable="false"{{ if $isClone }} aria-hidden="true"{{ end }}>
+        {{ end }}
+      {{ end }}
+    {{ end }}
+  </div>
+</div>
+{{ end }}

@@ -2,21 +2,17 @@
 title: Cancelled Event
 ---
 
+Example JSON for a cancelled event.
 
+[Reuters Live - Example JSON for a cancelled event](/1.0/examples/reuters/cancelled_event/sample2_cancelledevent_lpx.json)
 
-Example JSON for a cancelled event
-
-
-
-[Reuters Live - Example JSON for a cancelled event](sample2_cancelledevent_lpx.json)
-
-```
+```json
 {
   "data": {
     "liveEvents": {
       "events": [
         {
-		  "contentCreated": "2024-11-15T04:55:11.000Z",
+          "contentCreated": "2024-11-15T04:55:11.000Z",
           "copyrightHolder": "Thomson Reuters",
           "copyrightNotice": "(c) 2024 Thomson Reuters, unless otherwise identified. Full statement available at https://www.thomsonreuters.com/en/policies/copyright.html",
           "description": "THIS LIVE EVENT HAS BEEN CANCELLED DUE TO TECHNICAL REASONS. SEOUL, SOUTH KOREA - South Korea's opposition party leader, Lee Jae-myung, arrives at Seoul Central District Court as the court will rule in trial of Lee on the charges of violating election laws.",
@@ -29,7 +25,7 @@ Example JSON for a cancelled event
           },
           "genre": [
             {
-             "name": "Current or spot news"
+              "name": "Current or spot news"
             },
             {
               "code": "N2:ADVS",
@@ -62,12 +58,10 @@ Example JSON for a cancelled event
               "bitrate": null,
               "href": null
             }
-			]
-			}
-		]
-	}
-}
+          ]
+        }
+      ]
+    }
+  }
 }
 ```
-
-

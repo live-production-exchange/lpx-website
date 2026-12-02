@@ -114,8 +114,17 @@ body {
     color: var(--bs-primary) !important;
 }
 
+/* Responsive content images & caution spacing */
+.bd-content img {
+    max-width: 100%;
+    height: auto;
+}
+.caution-body > p:last-child {
+    margin-bottom: 0;
+}
+
 /* Pagefind Search Integration tweaks */
-#search { width: 100%; max-width: 300px; }
+#search { width: 100%; }
 .pagefind-ui__search-input { border-radius: 4px; padding: 5px; }
 
 /* Logo Carousel */
@@ -143,6 +152,9 @@ body {
     transition: filter 0.3s ease-in-out;
     -webkit-user-drag: none;
     user-drag: none;
+}
+.carousel-logo-img-sm {
+    height: 40px;
 }
 .carousel-logo-link:hover .carousel-logo-img {
     filter: grayscale(0%) opacity(100%);

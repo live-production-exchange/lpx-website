@@ -2,15 +2,11 @@
 title: Upcoming Event
 ---
 
+Example JSON for a coming event.
 
+[Reuters Live - Example JSON for upcoming event](/1.0/examples/reuters/planned_event/sample3_comingevent_lpx.json)
 
-Example JSON for a coming event
-
-
-
-[Reuters Live - Example JSON for upcoming event](sample3_comingevent_lpx.json)
-
-```
+```json
 {
   "data": {
     "liveEvents": {
@@ -62,12 +58,10 @@ Example JSON for a coming event
               "bitrate": null,
               "href": null
             }
-			]
-			}
-		]
-	}
+          ]
+        }
+      ]
+    }
   }
 }
 ```
-
-

@@ -2,21 +2,17 @@
 title: Live Event
 ---
 
+Example JSON for a live event.
 
+[Reuters Live - Example JSON for a live event](/1.0/examples/reuters/example_event/sample1_liveevent_lpx.json)
 
-Example JSON for a live event
-
-
-
-[Reuters Live - Example JSON for a live event](sample1_liveevent_lpx.json)
-
-```
+```json
 {
   "data": {
     "liveEvents": {
       "events": [
         {
-		 "contentCreated": "2024-11-15T10:00:00.000Z",
+          "contentCreated": "2024-11-15T10:00:00.000Z",
           "copyrightHolder": "Thomson Reuters",
           "copyrightNotice": "(c) 2024 Thomson Reuters, unless otherwise identified. Full statement available at https://www.thomsonreuters.com/en/policies/copyright.html",
           "description": "VALENCIA - Head of Spanish Eastern region of Valencia Carlos Mazon appears before the regional assembly on deadly floods. More than 200 people died after heavy rains on Oct 29 caused waterways to overflow, creating flash floods that surged through suburbs south of the city of Valencia, sweeping away cars and bridges and flooding properties and underground car parks.SCHEDULE:1030GMT - Carlos Mazon appears before the regional assembly",
@@ -58,13 +54,12 @@ Example JSON for a live event
               "aspectRatio": "16:9",
               "frameSize": "1920x1080",
               "minBitrate": "200Kbps",
-              "maxBitrate": "4Mbps",
-                    }
-			]
-			}
-		]
-	}
+              "maxBitrate": "4Mbps"
+            }
+          ]
+        }
+      ]
+    }
   }
+}
 ```
-
-

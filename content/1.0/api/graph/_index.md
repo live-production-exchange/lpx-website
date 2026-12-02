@@ -2,13 +2,8 @@
 title: GraphQL API
 ---
 
+A developer guide for a reference GraphQL API developed by Reuters (modelled on their Reuters Live solution) is planned for publication here.
 
-
-
-
-A link is provided below to a developer guide for a reference GraphQL API that has been developed by Reuters and is modelled on their Reuters Live solution.
-
-[ReutersAPI Developer Guide LPX\_ Nov 2024](/1.0/api/graph/ReutersAPI_DeveloperGuide_LPX_web_Nov2024.pdf)
-
-
-
+{{< caution title="Document Unavailable" >}}
+The *ReutersAPI Developer Guide LPX (Nov 2024)* PDF is not currently hosted in this repository. Please check the [Live Production Exchange GitHub organization](https://github.com/live-production-exchange) for updates.
+{{< /caution >}}

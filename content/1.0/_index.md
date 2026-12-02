@@ -1,6 +1,8 @@
 ---
 title: Live Production Exchange v1.0
+redirect_to: /1.0/introduction/
 aliases:
   - /latest/
 ---
-<meta http-equiv="refresh" content="0; url=/1.0/introduction/" />
+
+Redirecting to [Introduction to DPP LPX](/1.0/introduction/)...

@@ -1,32 +1,23 @@
 {
   "name": "lpx-website",
   "type": "module",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "engines": {
     "node": ">=26.0.0"
   },
   "scripts": {
     "dev": "hugo server -D",
-    "start": "astro dev",
     "build": "hugo && pagefind --site public",
-    "preview": "astro preview",
-    "astro": "astro",
     "prepare": "husky"
   },
-  "dependencies": {
-    "@astrojs/starlight": "^0.41.11",
-    "astro": "^7.2.10",
-    "sharp": "^0.35.4",
-    "starlight-versions": "^0.10.1"
-  },
   "allowScripts": {
-    "esbuild": true
+    "hugo-extended": true
   },
   "devDependencies": {
-    "@commitlint/cli": "^21.2.2",
-    "@commitlint/config-conventional": "^21.2.2",
-    "hugo-extended": "^0.164.0",
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
+    "hugo-extended": "^0.169.0",
     "husky": "^9.1.7",
-    "pagefind": "^1.5.2"
+    "pagefind": "^1.6.0"
   }
 }
