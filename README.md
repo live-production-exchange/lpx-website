@@ -17,7 +17,7 @@ This repository contains the Hugo + Bootstrap 5 documentation site (with Pagefin
 
 ### Prerequisites
 
-- Node.js (`>=26.0.0`)
+- Node.js (`>=22.12.0`)
 - npm
 
 ### Commands
