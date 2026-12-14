@@ -24,7 +24,9 @@
         </button>
         <div class="collapse show" id="{{ $collapseId }}">
           <ul class="btn-toggle-nav list-unstyled fw-normal pb-1 small">
+            {{ if strings.TrimSpace .RawContent }}
             <li><a href="{{ $sectionRel | relURL }}" class="d-inline-flex align-items-center rounded text-decoration-none{{ if eq $rel $sectionRel }} active{{ end }}"{{ if eq $rel $sectionRel }} aria-current="page"{{ end }}>{{ .Params.sidebar_index_title | default .LinkTitle }}</a></li>
+            {{ end }}
             {{ range .Pages.ByWeight }}
               {{ if .IsSection }}
                 {{ $subRel := .RelPermalink }}

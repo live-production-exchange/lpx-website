@@ -80,10 +80,8 @@
     <script src="{{ "js/search.js" | relURL }}"></script>
 
     {{ if .Store.Get "hasMermaid" }}
-    <script type="module">
-      import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
-      mermaid.initialize({ startOnLoad: true, theme: 'neutral' });
-    </script>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js" defer></script>
+    <script src="{{ "js/mermaid-init.js" | relURL }}" defer></script>
     {{ end }}
 </body>
 </html>

@@ -1,9 +1,21 @@
 {
-  "name": "lpx-website",
-  "compatibility_date": "2026-12-02",
-  "assets": {
-    "directory": "./public",
-    "html_handling": "auto-trailing-slash",
-    "not_found_handling": "404-page"
-  }
+	"name": "lpx-website",
+	"main": "worker/index.js",
+	"compatibility_date": "2026-12-02",
+	"assets": {
+		"directory": "./public",
+		"html_handling": "auto-trailing-slash",
+		"not_found_handling": "404-page",
+		"binding": "ASSETS",
+		"run_worker_first": [
+			"/api/*"
+		]
+	},
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "lpx-comments",
+			"database_id": "ed6849b8-0b0b-4c73-a185-373830ac7449"
+		}
+	]
 }

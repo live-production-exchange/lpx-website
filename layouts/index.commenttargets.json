@@ -1,0 +1,14 @@
+{{- $targets := dict -}}
+{{- range .Site.RegularPages -}}
+  {{- $page := . -}}
+  {{- with $page.Params.github_issue -}}
+    {{- $targets = merge $targets (dict $page.RelPermalink (int .)) -}}
+  {{- end -}}
+{{- end -}}
+{{- range .Site.Sections -}}
+  {{- $page := . -}}
+  {{- with $page.Params.github_issue -}}
+    {{- $targets = merge $targets (dict $page.RelPermalink (int .)) -}}
+  {{- end -}}
+{{- end -}}
+{{- $targets | jsonify -}}

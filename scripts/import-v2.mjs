@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const CONTENT_2_0_DIR = path.resolve(process.cwd(), 'content', '2.0');
 
@@ -8,11 +9,45 @@ function printUsage() {
   npm run import-v2 -- <source-file-or-dir> [options]
 
 Options:
-  --section <name>   Target subsection under content/2.0/ (auto-creates _index.md if missing)
-  --title "<text>"   Override the inferred short page title
-  --weight <number>  Sidebar weight (default: 20; About LPX is 100)
-  --dry-run          Preview inferred front matter and target paths without writing files
-  -h, --help         Show this help message`);
+  --section <name>       Target subsection under content/2.0/ (auto-creates _index.md if missing)
+  --title "<text>"       Override the inferred short page title
+  --weight <number>      Sidebar weight (default: 20; About LPX is 100)
+  --github-issue <n>     GitHub issue number in lpx-tasks to enable RFC comments
+  --dry-run              Preview inferred front matter and target paths without writing files
+  -h, --help             Show this help message`);
+}
+
+function extractGithubIssue(raw) {
+  if (raw === undefined || raw === null) return null;
+  if (typeof raw === 'number') {
+    return Number.isInteger(raw) && raw > 0 ? raw : null;
+  }
+  const str = String(raw).trim();
+  if (!str) return null;
+
+  const plainMatch = str.match(/^#?(\d+)$/);
+  if (plainMatch) {
+    const num = Number.parseInt(plainMatch[1], 10);
+    return num > 0 ? num : null;
+  }
+
+  const urlMatch = str.match(/^https?:\/\/github\.com\/[^/]+\/[^/]+\/issues\/(\d+)(?:[/?#].*)?$/i);
+  if (urlMatch) {
+    const num = Number.parseInt(urlMatch[1], 10);
+    return num > 0 ? num : null;
+  }
+
+  return null;
+}
+
+function resolveGithubIssue({ cliIssue = null, tableIssue = null, sourceFrontMatterIssue = null, existingDestIssue = null }) {
+  return (
+    extractGithubIssue(cliIssue) ??
+    extractGithubIssue(tableIssue) ??
+    extractGithubIssue(sourceFrontMatterIssue) ??
+    extractGithubIssue(existingDestIssue) ??
+    null
+  );
 }
 
 function parseArgs(argv) {
@@ -21,6 +56,7 @@ function parseArgs(argv) {
     section: null,
     title: null,
     weight: 20,
+    githubIssue: null,
     dryRun: false,
     help: false,
   };
@@ -41,6 +77,12 @@ function parseArgs(argv) {
         throw new Error('Invalid --weight value; expected a number.');
       }
       options.weight = parsed;
+    } else if (arg === '--github-issue') {
+      const parsed = extractGithubIssue(argv[++i]);
+      if (parsed === null) {
+        throw new Error('Invalid --github-issue value; expected a positive integer.');
+      }
+      options.githubIssue = parsed;
     } else if (!arg.startsWith('-') && !options.source) {
       options.source = arg;
     } else {
@@ -51,11 +93,25 @@ function parseArgs(argv) {
   return options;
 }
 
+const ACRONYM_MAP = {
+  rfc: 'RFC',
+  rfcs: 'RFCs',
+  api: 'API',
+  apis: 'APIs',
+  lpx: 'LPX',
+  adr: 'ADR',
+  adrs: 'ADRs',
+};
+
 function toTitleCase(slug) {
   return slug
     .split(/[-_]+/)
     .filter(Boolean)
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .map((word) => {
+      const lower = word.toLowerCase();
+      if (ACRONYM_MAP[lower]) return ACRONYM_MAP[lower];
+      return word.charAt(0).toUpperCase() + word.slice(1);
+    })
     .join(' ');
 }
 
@@ -256,7 +312,7 @@ function extractLeadingMetadataTable(body, meta) {
 
   if (rows.length === 0) return body;
 
-  const knownKeys = new Set(['status', 'purpose', 'feedback requested']);
+  const knownKeys = new Set(['status', 'purpose', 'feedback requested', 'github issue', 'issue']);
   const headerLower = headerCells.map((h) => h.toLowerCase());
   const looksLikeMetaHeader = headerLower[0] === 'field' || headerLower[0] === 'property' || headerLower[0] === 'metadata';
   const hasKnownKey = rows.some(([k]) => knownKeys.has(k.toLowerCase()));
@@ -275,6 +331,11 @@ function extractLeadingMetadataTable(body, meta) {
       if (!meta.description) meta.description = rawVal;
     } else if (key === 'feedback requested' && rawVal) {
       meta.feedback_requested = rawVal;
+    } else if ((key === 'github issue' || key === 'issue') && rawVal) {
+      const parsedIssue = extractGithubIssue(rawVal);
+      if (parsedIssue !== null) {
+        meta.github_issue = parsedIssue;
+      }
     }
   }
 
@@ -312,6 +373,7 @@ function formatFrontMatter(meta) {
     'status',
     'purpose',
     'feedback_requested',
+    'github_issue',
     'weight',
   ];
 
@@ -421,8 +483,29 @@ function processFile(sourceFile, rootSource, isDir, options) {
   }
   meta.title = options.title || frontMatter.title || shortTitle;
 
+  const sourceFrontMatterIssue = frontMatter.github_issue ?? null;
+  delete meta.github_issue;
+
   const finalBody = extractLeadingMetadataTable(bodyWithoutH1, meta).trimStart();
+  const tableIssue = meta.github_issue ?? null;
   const { targetPath, sectionsToEnsure } = resolveDestination(sourceFile, rootSource, isDir, options, fileMeta.slug);
+
+  let existingDestIssue = null;
+  if (fs.existsSync(targetPath)) {
+    const existingRaw = fs.readFileSync(targetPath, 'utf8');
+    const { frontMatter: existingFrontMatter } = parseFrontMatter(existingRaw);
+    existingDestIssue = existingFrontMatter.github_issue ?? null;
+  }
+
+  const resolvedIssue = resolveGithubIssue({
+    cliIssue: options.githubIssue,
+    tableIssue,
+    sourceFrontMatterIssue,
+    existingDestIssue,
+  });
+  if (resolvedIssue !== null) {
+    meta.github_issue = resolvedIssue;
+  }
 
   for (const sec of sectionsToEnsure) {
     ensureSectionIndex(sec, options.dryRun);
@@ -445,7 +528,7 @@ function processFile(sourceFile, rootSource, isDir, options) {
   console.log(`\n${options.dryRun ? '[dry-run] ' : ''}Imported: ${sourceFile}`);
   console.log(`  -> File:  ${relDest}`);
   console.log(`  -> URL:   ${siteUrl}`);
-  console.log(`  -> Meta:  title=${JSON.stringify(meta.title)}, doc_type=${meta.doc_type ?? 'none'}, maturity=${meta.maturity ?? 'none'}${meta.draft_version ? ` ${meta.draft_version}` : ''}`);
+  console.log(`  -> Meta:  title=${JSON.stringify(meta.title)}, doc_type=${meta.doc_type ?? 'none'}, maturity=${meta.maturity ?? 'none'}${meta.draft_version ? ` ${meta.draft_version}` : ''}${meta.github_issue ? `, github_issue=${meta.github_issue}` : ''}`);
 }
 
 function main() {
@@ -475,9 +558,20 @@ function main() {
   }
 }
 
-try {
-  main();
-} catch (err) {
-  console.error(`Error: ${err.message}`);
-  process.exit(1);
+export {
+  extractGithubIssue,
+  resolveGithubIssue,
+  parseFrontMatter,
+  extractLeadingMetadataTable,
+  formatFrontMatter,
+};
+
+const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+if (isMain) {
+  try {
+    main();
+  } catch (err) {
+    console.error(`Error: ${err.message}`);
+    process.exit(1);
+  }
 }

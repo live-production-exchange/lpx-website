@@ -8,6 +8,7 @@ draft_version: "00"
 status: Draft for discussion
 purpose: Propose a subscription model for media delivery in LPX
 feedback_requested: use cases, requirements, API shape, security, lifecycle, and operational concerns
+github_issue: 16
 weight: 20
 ---
 The purpose of Live Production Exchange (LPX) is to enable organisations to exchange live media over the internet using standard streaming or near-live protocols (e.g. SRT, HLS, and TAMS).

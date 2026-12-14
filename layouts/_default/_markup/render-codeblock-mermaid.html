@@ -1,2 +1,4 @@
-<pre class="mermaid my-4 text-center bg-transparent border-0">{{- .Inner -}}</pre>
+<div class="mermaid-container my-4 p-3 bg-body-tertiary border rounded">
+  <pre class="mermaid mb-0 bg-transparent border-0">{{- .Inner | strings.TrimSpace -}}</pre>
+</div>
 {{- .Page.Store.Set "hasMermaid" true -}}

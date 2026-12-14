@@ -7,9 +7,22 @@ title = "Live Production Exchange"
   [markup.goldmark]
     [markup.goldmark.renderer]
       unsafe = false
+  [markup.highlight]
+    style = "github"
+
+[outputs]
+  home = ["HTML", "CommentTargets"]
+
+[outputFormats]
+  [outputFormats.CommentTargets]
+    mediaType = "application/json"
+    baseName = "comment-targets"
+    isPlainText = true
+    notAlternative = true
 
 [params]
   description = "The open-source standard for automating the exchange of live video metadata and scheduling across IP networks."
   github = "https://github.com/live-production-exchange"
   latest_version = "1.0"
   alpha_version = "2.0"
+  turnstile_site_key = "0x4AAAAAAGvVT6-RG1TXnswZ"
