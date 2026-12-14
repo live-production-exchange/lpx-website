@@ -1,0 +1,68 @@
+{{- $docType := .Params.doc_type -}}
+{{- $maturity := .Params.maturity -}}
+{{- $draftVersion := .Params.draft_version -}}
+{{- $status := .Params.status -}}
+{{- $purpose := .Params.purpose -}}
+{{- $feedback := .Params.feedback_requested -}}
+{{- $fullTitle := .Params.full_title -}}
+{{- $hasFullTitle := and $fullTitle (ne $fullTitle .Title) -}}
+{{- $hasMeta := or $docType $maturity $draftVersion $status $purpose $feedback $hasFullTitle -}}
+
+{{- if $hasMeta -}}
+<div class="doc-meta-header mt-2 mb-4">
+  {{- if or $docType $maturity $draftVersion -}}
+  <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+    {{- with $docType -}}
+    <span class="badge rounded-pill text-bg-dark fs-6 px-3 py-2">
+      <i class="bi bi-file-earmark-text me-1" aria-hidden="true"></i>{{ . }}
+    </span>
+    {{- end -}}
+
+    {{- if or $maturity $draftVersion -}}
+      {{- $maturityLabel := $maturity | default "Draft" -}}
+      {{- if $draftVersion -}}
+        {{- $maturityLabel = printf "%s %s" $maturityLabel $draftVersion -}}
+      {{- end -}}
+      {{- $mLower := lower ($maturity | default "draft") -}}
+      {{- $badgeClass := "text-bg-secondary" -}}
+      {{- if in $mLower "draft" -}}
+        {{- $badgeClass = "text-bg-warning text-dark" -}}
+      {{- else if or (in $mLower "alpha") (in $mLower "beta") (in $mLower "review") (in $mLower "candidate") (eq $mLower "rc") -}}
+        {{- $badgeClass = "text-bg-info text-dark" -}}
+      {{- else if or (in $mLower "final") (in $mLower "stable") -}}
+        {{- $badgeClass = "text-bg-success" -}}
+      {{- else if in $mLower "deprecated" -}}
+        {{- $badgeClass = "text-bg-secondary" -}}
+      {{- end -}}
+    <span class="badge rounded-pill {{ $badgeClass }} fs-6 px-3 py-2">
+      <i class="bi bi-pencil-square me-1" aria-hidden="true"></i>{{ $maturityLabel }}
+    </span>
+    {{- end -}}
+  </div>
+  {{- end -}}
+
+  {{- if or $hasFullTitle $status $purpose $feedback -}}
+  <div class="bg-body-tertiary border-start border-4 border-warning rounded p-3">
+    {{- if $hasFullTitle -}}
+    <div class="fw-semibold mb-2">{{ $fullTitle }}</div>
+    {{- end -}}
+    {{- if or $status $purpose $feedback -}}
+    <dl class="row mb-0 small g-2">
+      {{- with $status -}}
+      <dt class="col-sm-3 col-lg-2 text-body-secondary mb-0">Status</dt>
+      <dd class="col-sm-9 col-lg-10 mb-0">{{ . }}</dd>
+      {{- end -}}
+      {{- with $purpose -}}
+      <dt class="col-sm-3 col-lg-2 text-body-secondary mb-0">Purpose</dt>
+      <dd class="col-sm-9 col-lg-10 mb-0">{{ . }}</dd>
+      {{- end -}}
+      {{- with $feedback -}}
+      <dt class="col-sm-3 col-lg-2 text-body-secondary mb-0">Feedback requested</dt>
+      <dd class="col-sm-9 col-lg-10 mb-0">{{ . }}</dd>
+      {{- end -}}
+    </dl>
+    {{- end -}}
+  </div>
+  {{- end -}}
+</div>
+{{- end -}}

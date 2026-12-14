@@ -1,5 +1,6 @@
 ---
 title: LPX 2.0 Alpha Coming Soon
+sidebar_title: "Coming Soon (Alpha)"
 description: Live Production Exchange version 2.0 Alpha is coming soon.
 aliases:
   - /alpha/

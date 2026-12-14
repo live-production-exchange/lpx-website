@@ -1,7 +1,9 @@
 {{ define "main" }}
+{{ $hasDocMeta := or .Params.doc_type .Params.maturity .Params.status .Params.draft_version .Params.purpose .Params.feedback_requested .Params.full_title }}
 <div class="bd-content {{ if not (eq .RelPermalink "/versions/") }}ps-lg-4{{ end }}">
     {{ if not .IsHome }}
-    <h1 class="bd-title mb-4" id="content">{{ .Title }}</h1>
+    <h1 class="bd-title {{ if $hasDocMeta }}mb-2{{ else }}mb-4{{ end }}" id="content">{{ .Title }}</h1>
+    {{ partial "doc-meta.html" . }}
     {{ end }}
     
     {{ .Content }}

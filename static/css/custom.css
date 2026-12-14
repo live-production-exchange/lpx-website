@@ -68,6 +68,20 @@ body {
     color: var(--lpx-yellow-dark);
     border-left: 2px solid var(--bs-primary);
 }
+.bd-links .bd-sidebar-top-link {
+    padding: .25rem .5rem;
+    font-weight: 600;
+    color: var(--bs-body-color);
+}
+.bd-links .bd-sidebar-top-link:hover,
+.bd-links .bd-sidebar-top-link:focus {
+    background-color: var(--bs-secondary-bg);
+    color: var(--lpx-yellow-dark);
+}
+.bd-links .bd-sidebar-top-link.active {
+    color: var(--lpx-yellow-dark);
+    border-left: 2px solid var(--bs-primary);
+}
 
 /* Bold Yellow Navbar with Black Text */
 .bd-navbar {
@@ -195,4 +209,9 @@ a:focus .bi-linkedin,
 .active-version-item:hover {
     background-color: var(--lpx-yellow-hover) !important;
     color: #111111 !important;
+}
+
+/* Mermaid diagrams */
+.mermaid {
+    overflow-x: auto;
 }

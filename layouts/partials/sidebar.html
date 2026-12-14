@@ -7,25 +7,46 @@
   {{ $rel := .RelPermalink }}
 
   {{ if eq $currentVersion .Site.Params.alpha_version }}
-  {{ $alphaRoot := printf "/%s/" .Site.Params.alpha_version }}
-  {{ $alphaAbout := printf "/%s/about/" .Site.Params.alpha_version }}
-  {{ $alphaAck := printf "/%s/about/acknowledgements/" .Site.Params.alpha_version }}
+  {{ $alphaSection := .Site.GetPage (printf "/%s" .Site.Params.alpha_version) }}
+  {{ if $alphaSection }}
+  {{ $alphaRoot := $alphaSection.RelPermalink }}
   <ul class="list-unstyled mb-0 py-3 pt-md-1">
     <li class="mb-1">
-      <a class="d-inline-flex align-items-center rounded text-decoration-none{{ if eq $rel $alphaRoot }} active{{ end }}"{{ if eq $rel $alphaRoot }} aria-current="page"{{ end }} href="{{ $alphaRoot | relURL }}">Coming Soon (Alpha)</a>
+      <a class="bd-sidebar-top-link d-inline-flex align-items-center rounded text-decoration-none{{ if eq $rel $alphaRoot }} active{{ end }}"{{ if eq $rel $alphaRoot }} aria-current="page"{{ end }} href="{{ $alphaRoot | relURL }}">{{ $alphaSection.Params.sidebar_title | default "Overview" }}</a>
     </li>
-    <li class="mb-1">
-      <button type="button" class="btn d-inline-flex align-items-center rounded border-0" data-bs-toggle="collapse" data-bs-target="#alpha-about-collapse" aria-controls="alpha-about-collapse" aria-expanded="true">
-        About LPX
-      </button>
-      <div class="collapse show" id="alpha-about-collapse">
-        <ul class="btn-toggle-nav list-unstyled fw-normal pb-1 small">
-          <li><a href="{{ $alphaAbout | relURL }}" class="d-inline-flex align-items-center rounded text-decoration-none{{ if eq $rel $alphaAbout }} active{{ end }}"{{ if eq $rel $alphaAbout }} aria-current="page"{{ end }}>About</a></li>
-          <li><a href="{{ $alphaAck | relURL }}" class="d-inline-flex align-items-center rounded text-decoration-none{{ if eq $rel $alphaAck }} active{{ end }}"{{ if eq $rel $alphaAck }} aria-current="page"{{ end }}>Acknowledgements</a></li>
-        </ul>
-      </div>
-    </li>
+    {{ range $alphaSection.Pages.ByWeight }}
+      {{ if .IsSection }}
+      {{ $collapseId := printf "alpha-%s-collapse" (anchorize .RelPermalink) }}
+      {{ $sectionRel := .RelPermalink }}
+      <li class="mb-1">
+        <button type="button" class="btn d-inline-flex align-items-center rounded border-0" data-bs-toggle="collapse" data-bs-target="#{{ $collapseId }}" aria-controls="{{ $collapseId }}" aria-expanded="true">
+          {{ .LinkTitle }}
+        </button>
+        <div class="collapse show" id="{{ $collapseId }}">
+          <ul class="btn-toggle-nav list-unstyled fw-normal pb-1 small">
+            <li><a href="{{ $sectionRel | relURL }}" class="d-inline-flex align-items-center rounded text-decoration-none{{ if eq $rel $sectionRel }} active{{ end }}"{{ if eq $rel $sectionRel }} aria-current="page"{{ end }}>{{ .Params.sidebar_index_title | default .LinkTitle }}</a></li>
+            {{ range .Pages.ByWeight }}
+              {{ if .IsSection }}
+                {{ $subRel := .RelPermalink }}
+                <li><a href="{{ $subRel | relURL }}" class="d-inline-flex align-items-center rounded text-decoration-none fw-semibold{{ if eq $rel $subRel }} active{{ end }}"{{ if eq $rel $subRel }} aria-current="page"{{ end }}>{{ .LinkTitle }}</a></li>
+                {{ range .Pages.ByWeight }}
+                  <li><a href="{{ .RelPermalink | relURL }}" class="d-inline-flex align-items-center rounded text-decoration-none ps-3{{ if eq $rel .RelPermalink }} active{{ end }}"{{ if eq $rel .RelPermalink }} aria-current="page"{{ end }}>{{ .LinkTitle }}</a></li>
+                {{ end }}
+              {{ else }}
+                <li><a href="{{ .RelPermalink | relURL }}" class="d-inline-flex align-items-center rounded text-decoration-none{{ if eq $rel .RelPermalink }} active{{ end }}"{{ if eq $rel .RelPermalink }} aria-current="page"{{ end }}>{{ .LinkTitle }}</a></li>
+              {{ end }}
+            {{ end }}
+          </ul>
+        </div>
+      </li>
+      {{ else }}
+      <li class="mb-1">
+        <a class="bd-sidebar-top-link d-inline-flex align-items-center rounded text-decoration-none{{ if eq $rel .RelPermalink }} active{{ end }}"{{ if eq $rel .RelPermalink }} aria-current="page"{{ end }} href="{{ .RelPermalink | relURL }}">{{ .LinkTitle }}</a>
+      </li>
+      {{ end }}
+    {{ end }}
   </ul>
+  {{ end }}
   {{ else }}
   <ul class="list-unstyled mb-0 py-3 pt-md-1">
     <!-- Introduction -->

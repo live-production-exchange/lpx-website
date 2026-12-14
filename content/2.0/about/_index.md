@@ -1,5 +1,7 @@
 ---
 title: About LPX
+weight: 100
+sidebar_index_title: "About"
 ---
 
 
