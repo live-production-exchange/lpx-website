@@ -37,8 +37,13 @@ function formatModerationIssueBody({ pageSlug, pageUrl, targetIssueNumber, autho
     quotedBody,
     '',
     '---',
-    `Add the \`approved\` label to publish to \`#${targetIssueNumber}\` and the website, or close this issue to reject.`,
+    `Add the \`approved\` label or comment \`approved\` to publish to \`#${targetIssueNumber}\` and the website, or close this issue to reject.`,
   ].join('\n');
+}
+
+function isApprovalComment(body) {
+  if (typeof body !== 'string') return false;
+  return /^\/?approve(?:d)?[!.]?$/i.test(body.trim());
 }
 
 function formatPublishedGitHubComment(comment) {
@@ -68,6 +73,7 @@ export function createWorkerHandler(deps = {}) {
     createModerationIssue = github.createModerationIssue,
     postIssueComment = github.postIssueComment,
     closeIssue = github.closeIssue,
+    deleteIssue = github.deleteIssue,
     fetchImpl = fetch,
   } = deps;
 
@@ -190,7 +196,7 @@ export function createWorkerHandler(deps = {}) {
     }
 
     const event = request.headers.get('X-GitHub-Event');
-    if (event !== 'issues') {
+    if (event !== 'issues' && event !== 'issue_comment') {
       return jsonResponse({ ok: true, ignored: true }, 200);
     }
 
@@ -210,7 +216,15 @@ export function createWorkerHandler(deps = {}) {
       return jsonResponse({ ok: true, ignored: true }, 200);
     }
 
-    if (payload.action === 'labeled' && payload.label?.name === 'approved') {
+    const isLabelApproval =
+      event === 'issues' && payload.action === 'labeled' && payload.label?.name === 'approved';
+    const isCommentApproval =
+      event === 'issue_comment' &&
+      payload.action === 'created' &&
+      payload.sender?.type !== 'Bot' &&
+      isApprovalComment(payload.comment?.body || '');
+
+    if (isLabelApproval || isCommentApproval) {
       const comment = await getCommentByModerationIssue(env.DB, moderationIssueNumber);
       if (!comment || comment.status !== 'pending') {
         return jsonResponse({ ok: true, noop: true }, 200);
@@ -227,20 +241,31 @@ export function createWorkerHandler(deps = {}) {
 
       const updated = await markCommentApproved(env.DB, comment.id, postedComment.id);
       if (updated) {
-        await postIssueComment(
-          env,
-          ghToken,
-          moderationIssueNumber,
-          `Approved and posted to #${comment.target_issue_number}.`,
-          fetchImpl
-        );
-        await closeIssue(env, ghToken, moderationIssueNumber, fetchImpl);
+        let deleted = false;
+        if (payload.issue?.node_id) {
+          try {
+            await deleteIssue(env, ghToken, payload.issue.node_id, fetchImpl);
+            deleted = true;
+          } catch {
+            deleted = false;
+          }
+        }
+        if (!deleted) {
+          await postIssueComment(
+            env,
+            ghToken,
+            moderationIssueNumber,
+            `Approved and posted to #${comment.target_issue_number}.`,
+            fetchImpl
+          );
+          await closeIssue(env, ghToken, moderationIssueNumber, fetchImpl);
+        }
       }
 
       return jsonResponse({ ok: true, status: 'approved' }, 200);
     }
 
-    if (payload.action === 'closed') {
+    if (event === 'issues' && payload.action === 'closed') {
       const comment = await getCommentByModerationIssue(env.DB, moderationIssueNumber);
       if (comment && comment.status === 'pending') {
         await markCommentRejected(env.DB, comment.id);

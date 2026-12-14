@@ -7,6 +7,7 @@ import {
   createModerationIssue,
   postIssueComment,
   closeIssue,
+  deleteIssue,
 } from '../worker/github.js';
 
 async function signHmacSha256(body, secret) {
@@ -207,4 +208,32 @@ test('createModerationIssue, postIssueComment, and closeIssue call live-producti
   assert.equal(calls[2].url, 'https://api.github.com/repos/live-production-exchange/lpx-tasks/issues/77');
   assert.equal(calls[2].init.method, 'PATCH');
   assert.deepEqual(calls[2].body, { state: 'closed' });
+});
+
+test('deleteIssue calls GitHub GraphQL deleteIssue mutation and throws on GraphQL errors', async () => {
+  const calls = [];
+  const okFetch = async (url, init) => {
+    calls.push({ url, init, body: JSON.parse(init.body) });
+    return new Response(JSON.stringify({ data: { deleteIssue: { clientMutationId: null } } }), {
+      status: 200,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  };
+
+  await deleteIssue({}, 'ghs_tok', 'I_kwDO123', okFetch);
+  assert.equal(calls[0].url, 'https://api.github.com/graphql');
+  assert.equal(calls[0].init.method, 'POST');
+  assert.deepEqual(calls[0].body.variables, { issueId: 'I_kwDO123' });
+  assert.match(calls[0].body.query, /deleteIssue/);
+
+  const errFetch = async () =>
+    new Response(JSON.stringify({ errors: [{ message: 'Resource not accessible by integration' }] }), {
+      status: 200,
+      headers: { 'Content-Type': 'application/json' },
+    });
+
+  await assert.rejects(
+    () => deleteIssue({}, 'ghs_tok', 'I_kwDO123', errFetch),
+    /Resource not accessible by integration/
+  );
 });

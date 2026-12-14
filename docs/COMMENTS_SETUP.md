@@ -16,9 +16,12 @@ Create a dedicated GitHub App under the `live-production-exchange` organization 
      - **Webhook URL:** `https://liveproductionexchange.org/api/github-webhook`
      - **Webhook secret:** Generate a strong random secret and save it for `GITHUB_WEBHOOK_SECRET`.
 3. **Repository permissions:**
-   - **Issues:** Read and write (leave all other permissions as *No access*).
+   - **Issues:** Read and write
+   - **Administration:** Read and write *(needed so `lpx-bot` can delete approved moderation issues; if omitted, it falls back to closing them)*
+   - Leave all other permissions as *No access*.
 4. **Subscribe to events:**
    - Check **Issues**.
+   - Check **Issue comments**.
 5. **Where can this GitHub App be installed?**
    - Select **Only on this account**.
 6. Click **Create GitHub App** and note the **App ID** (`GITHUB_APP_ID`).

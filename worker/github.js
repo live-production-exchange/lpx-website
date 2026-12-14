@@ -205,7 +205,7 @@ function buildModerationIssuePayload(payload) {
       '',
       quotedBody,
       '',
-      `Add the \`approved\` label to publish to #${payload.target_issue_number} and the website, or close this issue to reject.`,
+      `Add the \`approved\` label or comment \`approved\` to publish to #${payload.target_issue_number} and the website, or close this issue to reject.`,
     ]
       .filter((line, index, arr) => !(line === '' && arr[index - 1] === ''))
       .join('\n'),
@@ -264,4 +264,35 @@ export async function closeIssue(env, token, issueNumber, fetchImpl = fetch) {
   const repo = getTargetRepo(env);
   const url = `${GITHUB_API_BASE}/repos/${repo}/issues/${issueNumber}`;
   await githubRequest(url, { method: 'PATCH', token, body: { state: 'closed' } }, fetchImpl);
+}
+
+/**
+ * Permanently delete an issue via GitHub GraphQL API.
+ *
+ * @param {object} env
+ * @param {string} token
+ * @param {string} issueNodeId
+ * @param {typeof fetch} [fetchImpl]
+ * @returns {Promise<void>}
+ */
+export async function deleteIssue(env, token, issueNodeId, fetchImpl = fetch) {
+  if (!issueNodeId) {
+    throw new Error('issueNodeId is required to delete an issue');
+  }
+  const url = `${GITHUB_API_BASE}/graphql`;
+  const data = await githubRequest(
+    url,
+    {
+      method: 'POST',
+      token,
+      body: {
+        query: 'mutation($issueId: ID!) { deleteIssue(input: { issueId: $issueId }) { clientMutationId } }',
+        variables: { issueId: issueNodeId },
+      },
+    },
+    fetchImpl
+  );
+  if (Array.isArray(data?.errors) && data.errors.length > 0) {
+    throw new Error(`GitHub GraphQL deleteIssue failed: ${data.errors.map((e) => e.message).join('; ')}`);
+  }
 }

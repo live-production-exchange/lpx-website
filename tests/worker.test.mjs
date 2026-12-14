@@ -213,10 +213,11 @@ test('POST /api/github-webhook rejects invalid X-Hub-Signature-256 with 401 (Rev
   assert.equal(res.status, 401);
 });
 
-test('POST /api/github-webhook approves pending comment on labeled=approved and treats duplicate deliveries as 200 no-op (Review Focus #2)', async () => {
+test('POST /api/github-webhook approves pending comment on labeled=approved, deletes moderation issue, and treats duplicate deliveries as 200 no-op (Review Focus #2)', async () => {
   let status = 'pending';
   const postedComments = [];
   const closedIssues = [];
+  const deletedIssueNodeIds = [];
   let approvedCallCount = 0;
 
   const handler = createWorkerHandler({
@@ -246,6 +247,9 @@ test('POST /api/github-webhook approves pending comment on labeled=approved and 
       status = 'approved';
       return true;
     },
+    deleteIssue: async (_env, _token, nodeId) => {
+      deletedIssueNodeIds.push(nodeId);
+    },
     closeIssue: async (_env, _token, issueNumber) => {
       closedIssues.push(issueNumber);
     },
@@ -262,7 +266,7 @@ test('POST /api/github-webhook approves pending comment on labeled=approved and 
       body: JSON.stringify({
         action: 'labeled',
         label: { name: 'approved' },
-        issue: { number: 101 },
+        issue: { number: 101, node_id: 'I_kwDO101' },
         repository: { full_name: 'live-production-exchange/lpx-tasks' },
       }),
     });
@@ -270,20 +274,170 @@ test('POST /api/github-webhook approves pending comment on labeled=approved and 
   const firstRes = await handler.fetch(webhookReq(), createEnv());
   assert.equal(firstRes.status, 200);
   assert.equal(approvedCallCount, 1);
-  assert.equal(postedComments.length, 2);
+  assert.equal(postedComments.length, 1);
   assert.equal(postedComments[0].issueNumber, 16);
   assert.match(postedComments[0].body, /Alice/);
   assert.match(postedComments[0].body, /EBU/);
   assert.match(postedComments[0].body, /Great RFC\./);
-  assert.equal(postedComments[1].issueNumber, 101);
-  assert.match(postedComments[1].body, /#16/);
-  assert.deepEqual(closedIssues, [101]);
+  assert.deepEqual(deletedIssueNodeIds, ['I_kwDO101']);
+  assert.deepEqual(closedIssues, []);
 
   // Duplicate delivery should be a 200 OK no-op without double-posting
   const secondRes = await handler.fetch(webhookReq(), createEnv());
   assert.equal(secondRes.status, 200);
   assert.equal(approvedCallCount, 1);
+  assert.equal(postedComments.length, 1);
+});
+
+test('POST /api/github-webhook approves and deletes moderation issue when maintainer comments "approved"', async () => {
+  const postedComments = [];
+  const deletedIssueNodeIds = [];
+  let approvedId = null;
+
+  const handler = createWorkerHandler({
+    verifyGitHubWebhookSignature: async () => true,
+    getCommentByModerationIssue: async (_db, issueNum) => {
+      assert.equal(issueNum, 102);
+      return {
+        id: 43,
+        page_slug: '/2.0/subscriptions/',
+        target_issue_number: 16,
+        moderation_issue_number: 102,
+        author_name: 'Bob',
+        author_org: null,
+        body: 'Looks solid.',
+        status: 'pending',
+      };
+    },
+    getInstallationToken: async () => 'ghs_test_token',
+    postIssueComment: async (_env, _token, issueNumber, body) => {
+      postedComments.push({ issueNumber, body });
+      return { id: 556, html_url: 'https://github.com/live-production-exchange/lpx-tasks/issues/16#issuecomment-556' };
+    },
+    markCommentApproved: async (_db, id) => {
+      approvedId = id;
+      return true;
+    },
+    deleteIssue: async (_env, _token, nodeId) => {
+      deletedIssueNodeIds.push(nodeId);
+    },
+  });
+
+  const res = await handler.fetch(
+    new Request('https://liveproductionexchange.org/api/github-webhook', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-GitHub-Event': 'issue_comment',
+        'X-Hub-Signature-256': 'sha256=valid',
+      },
+      body: JSON.stringify({
+        action: 'created',
+        issue: { number: 102, node_id: 'I_kwDO102' },
+        comment: { body: '  Approved!  ' },
+        sender: { type: 'User' },
+        repository: { full_name: 'live-production-exchange/lpx-tasks' },
+      }),
+    }),
+    createEnv()
+  );
+
+  assert.equal(res.status, 200);
+  assert.equal(approvedId, 43);
+  assert.equal(postedComments.length, 1);
+  assert.equal(postedComments[0].issueNumber, 16);
+  assert.deepEqual(deletedIssueNodeIds, ['I_kwDO102']);
+});
+
+test('POST /api/github-webhook ignores non-approval comments and Bot comments', async () => {
+  let getCalled = false;
+  const handler = createWorkerHandler({
+    verifyGitHubWebhookSignature: async () => true,
+    getCommentByModerationIssue: async () => {
+      getCalled = true;
+      return null;
+    },
+  });
+
+  for (const [bodyText, senderType] of [
+    ['not approved', 'User'],
+    ['approved', 'Bot'],
+  ]) {
+    const res = await handler.fetch(
+      new Request('https://liveproductionexchange.org/api/github-webhook', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-GitHub-Event': 'issue_comment',
+          'X-Hub-Signature-256': 'sha256=valid',
+        },
+        body: JSON.stringify({
+          action: 'created',
+          issue: { number: 103, node_id: 'I_kwDO103' },
+          comment: { body: bodyText },
+          sender: { type: senderType },
+          repository: { full_name: 'live-production-exchange/lpx-tasks' },
+        }),
+      }),
+      createEnv()
+    );
+    assert.equal(res.status, 200);
+  }
+  assert.equal(getCalled, false);
+});
+
+test('POST /api/github-webhook falls back to closing moderation issue if deleteIssue fails', async () => {
+  const postedComments = [];
+  const closedIssues = [];
+
+  const handler = createWorkerHandler({
+    verifyGitHubWebhookSignature: async () => true,
+    getCommentByModerationIssue: async () => ({
+      id: 44,
+      page_slug: '/2.0/subscriptions/',
+      target_issue_number: 16,
+      moderation_issue_number: 104,
+      author_name: 'Carol',
+      author_org: null,
+      body: 'Fallback check.',
+      status: 'pending',
+    }),
+    getInstallationToken: async () => 'ghs_test_token',
+    postIssueComment: async (_env, _token, issueNumber, body) => {
+      postedComments.push({ issueNumber, body });
+      return { id: 557 };
+    },
+    markCommentApproved: async () => true,
+    deleteIssue: async () => {
+      throw new Error('Forbidden');
+    },
+    closeIssue: async (_env, _token, issueNumber) => {
+      closedIssues.push(issueNumber);
+    },
+  });
+
+  const res = await handler.fetch(
+    new Request('https://liveproductionexchange.org/api/github-webhook', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-GitHub-Event': 'issues',
+        'X-Hub-Signature-256': 'sha256=valid',
+      },
+      body: JSON.stringify({
+        action: 'labeled',
+        label: { name: 'approved' },
+        issue: { number: 104, node_id: 'I_kwDO104' },
+        repository: { full_name: 'live-production-exchange/lpx-tasks' },
+      }),
+    }),
+    createEnv()
+  );
+
+  assert.equal(res.status, 200);
   assert.equal(postedComments.length, 2);
+  assert.equal(postedComments[1].issueNumber, 104);
+  assert.deepEqual(closedIssues, [104]);
 });
 
 test('POST /api/github-webhook on issues.closed marks pending comment rejected', async () => {
