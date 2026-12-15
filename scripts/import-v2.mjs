@@ -411,8 +411,8 @@ function collectMarkdownFiles(dirPath) {
   return results;
 }
 
-function ensureSectionIndex(sectionSlug, dryRun) {
-  const sectionDir = path.join(CONTENT_2_0_DIR, sectionSlug);
+function ensureSectionIndex(sectionSlug, dryRun, contentDir = CONTENT_2_0_DIR) {
+  const sectionDir = path.join(contentDir, sectionSlug);
   const indexPath = path.join(sectionDir, '_index.md');
   if (fs.existsSync(indexPath)) return;
 
@@ -559,11 +559,19 @@ function main() {
 }
 
 export {
+  CONTENT_2_0_DIR,
   extractGithubIssue,
   resolveGithubIssue,
   parseFrontMatter,
   extractLeadingMetadataTable,
   formatFrontMatter,
+  toTitleCase,
+  slugifySegment,
+  detectMetadataFromFilename,
+  shortenTitle,
+  extractH1AndShorten,
+  ensureSectionIndex,
+  collectMarkdownFiles,
 };
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);

@@ -10,6 +10,7 @@
     "build": "hugo && pagefind --site public",
     "import-v2": "node scripts/import-v2.mjs",
     "import-v2-full": "node scripts/import-v2.mjs ../lpx-tasks/docs",
+    "import-issue": "node scripts/import-issue.mjs",
     "test": "node --test tests/*.test.mjs",
     "prepare": "husky"
   },
