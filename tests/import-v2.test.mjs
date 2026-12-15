@@ -88,12 +88,22 @@ test('import-v2 accepts --github-issue CLI flag in --dry-run', () => {
 test('import-v2 preserves existing destination github_issue on re-import when not overridden', () => {
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'lpx-import-'));
   try {
+    const destDir = path.join(tmpDir, 'content', '2.0');
+    fs.mkdirSync(destDir, { recursive: true });
+    fs.writeFileSync(
+      path.join(destDir, 'subscriptions.md'),
+      '---\ntitle: Subscriptions\ngithub_issue: 16\n---\n\nExisting.\n'
+    );
+
     const srcFile = path.join(tmpDir, 'lpx_subscriptions_rfc_draft_00.md');
     fs.writeFileSync(
       srcFile,
       '# LPX Subscriptions RFC\n\n| Field | Value |\n| --- | --- |\n| Status | Draft |\n\nBody.\n'
     );
-    const out = execFileSync('node', ['scripts/import-v2.mjs', srcFile, '--dry-run'], { encoding: 'utf8' });
+    const out = execFileSync('node', [path.resolve('scripts/import-v2.mjs'), srcFile, '--dry-run'], {
+      cwd: tmpDir,
+      encoding: 'utf8',
+    });
     assert.match(out, /github_issue=16/);
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });

@@ -26,6 +26,7 @@ Options:
   --section <name>       Target subsection under content/2.0/ (auto-creates _index.md if missing)
   --weight <number>      Sidebar weight (default: 20)
   --content-dir <dir>    Target content directory (default: content/2.0)
+  --unpublish            Remove the published page matching issue_number instead of importing
   --dry-run              Preview inferred front matter and target paths without writing files
   -h, --help             Show this help message`);
 }
@@ -37,6 +38,7 @@ function parseArgs(argv) {
     section: null,
     weight: 20,
     contentDir: CONTENT_2_0_DIR,
+    unpublish: false,
     dryRun: false,
     help: false,
   };
@@ -47,6 +49,8 @@ function parseArgs(argv) {
       options.help = true;
     } else if (arg === '--dry-run') {
       options.dryRun = true;
+    } else if (arg === '--unpublish') {
+      options.unpublish = true;
     } else if (arg === '--payload') {
       options.payloadPath = argv[++i] ?? null;
       if (!options.payloadPath) {
@@ -113,6 +117,7 @@ function sanitizeOutputValue(value) {
 
 function writeGithubOutputs(outputPath, data) {
   const lines = [
+    `action=${sanitizeOutputValue(data.action)}`,
     `file_path=${sanitizeOutputValue(data.filePath)}`,
     `site_url=${sanitizeOutputValue(data.siteUrl)}`,
     `page_title=${sanitizeOutputValue(data.pageTitle)}`,
@@ -254,6 +259,75 @@ function importIssuePayload(payload, options = {}) {
   };
 }
 
+function unpublishIssuePayload(payload, options = {}) {
+  if (!payload || typeof payload !== 'object') {
+    throw new Error('Invalid issue payload: expected a JSON object.');
+  }
+
+  const issueNumber = extractGithubIssue(payload.issue_number);
+  if (issueNumber === null) {
+    throw new Error('Invalid or missing issue_number in payload; expected a positive integer.');
+  }
+
+  const contentDir = options.contentDir ? path.resolve(options.contentDir) : CONTENT_2_0_DIR;
+  const dryRun = Boolean(options.dryRun);
+  const existingPath = findExistingPageByIssue(contentDir, issueNumber);
+
+  if (!existingPath) {
+    console.log(`\nNo published page found for source_issue #${issueNumber}; nothing to remove.`);
+    return {
+      removed: false,
+      issueNumber,
+      targetPath: null,
+      relDest: '',
+      siteUrl: '',
+      pageTitle: typeof payload.title === 'string' ? payload.title.trim() : '',
+    };
+  }
+
+  const raw = fs.readFileSync(existingPath, 'utf8');
+  const { frontMatter } = parseFrontMatter(raw);
+  const pageTitle =
+    (typeof frontMatter.title === 'string' && frontMatter.title.trim()) ||
+    (typeof payload.title === 'string' ? payload.title.trim() : '');
+
+  const relDest = path.relative(process.cwd(), existingPath);
+  const urlSlug = path
+    .relative(contentDir, existingPath)
+    .replace(/\\/g, '/')
+    .replace(/(?:^|\/)_index\.md$/, '/')
+    .replace(/\.md$/, '/');
+  const siteUrl = `/2.0/${urlSlug}`.replace(/\/+/g, '/');
+
+  if (!dryRun) {
+    fs.unlinkSync(existingPath);
+
+    const parentDir = path.dirname(existingPath);
+    if (path.resolve(parentDir) !== path.resolve(contentDir) && fs.existsSync(parentDir)) {
+      const remaining = fs.readdirSync(parentDir);
+      if (remaining.length === 0) {
+        fs.rmdirSync(parentDir);
+      } else if (remaining.length === 1 && remaining[0].toLowerCase() === '_index.md') {
+        fs.unlinkSync(path.join(parentDir, remaining[0]));
+        fs.rmdirSync(parentDir);
+      }
+    }
+  }
+
+  console.log(`\n${dryRun ? '[dry-run] ' : ''}Unpublished issue #${issueNumber}`);
+  console.log(`  -> Removed: ${relDest}`);
+  console.log(`  -> URL:     ${siteUrl}`);
+
+  return {
+    removed: true,
+    issueNumber,
+    targetPath: existingPath,
+    relDest,
+    siteUrl,
+    pageTitle,
+  };
+}
+
 function loadPayload(options) {
   let rawJson;
   if (options.payloadPath) {
@@ -284,10 +358,27 @@ function main() {
   }
 
   const payload = loadPayload(options);
+  const isUnpublish = options.unpublish || payload?.action === 'unlabeled';
+
+  if (isUnpublish) {
+    const result = unpublishIssuePayload(payload, options);
+    if (process.env.GITHUB_OUTPUT && !options.dryRun) {
+      writeGithubOutputs(process.env.GITHUB_OUTPUT, {
+        action: 'unpublish',
+        filePath: result.relDest,
+        siteUrl: result.siteUrl,
+        pageTitle: result.pageTitle,
+        issueNumber: result.issueNumber,
+      });
+    }
+    return;
+  }
+
   const result = importIssuePayload(payload, options);
 
   if (process.env.GITHUB_OUTPUT && !options.dryRun) {
     writeGithubOutputs(process.env.GITHUB_OUTPUT, {
+      action: 'publish',
       filePath: result.relDest,
       siteUrl: result.siteUrl,
       pageTitle: result.meta.title,
@@ -296,7 +387,7 @@ function main() {
   }
 }
 
-export { importIssuePayload, findExistingPageByIssue };
+export { importIssuePayload, unpublishIssuePayload, findExistingPageByIssue };
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isMain) {

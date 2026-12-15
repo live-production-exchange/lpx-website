@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { parseFrontMatter } from '../scripts/import-v2.mjs';
-import { importIssuePayload, findExistingPageByIssue } from '../scripts/import-issue.mjs';
+import { importIssuePayload, unpublishIssuePayload, findExistingPageByIssue } from '../scripts/import-issue.mjs';
 
 test('importIssuePayload converts issue without H1, strips CRLF metadata table, and sets github_issue', () => {
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'lpx-issue-'));
@@ -171,6 +171,7 @@ test('import-issue CLI reads ISSUE_PAYLOAD env var and writes GITHUB_OUTPUT', ()
     });
 
     const outputText = fs.readFileSync(outputFile, 'utf8');
+    assert.match(outputText, /^action=publish$/m);
     assert.match(outputText, /^file_path=.*cli-dispatch-test\.md$/m);
     assert.match(outputText, /^site_url=\/2\.0\/cli-dispatch-test\/$/m);
     assert.match(outputText, /^page_title=CLI Dispatch Test$/m);
@@ -206,6 +207,105 @@ test('importIssuePayload preserves explicit GitHub Issue table row on import and
 
     assert.equal(second.meta.source_issue, 105);
     assert.equal(second.meta.github_issue, 16);
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
+
+test('unpublishIssuePayload removes an existing published page by source_issue', () => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'lpx-unpublish-'));
+  try {
+    const imported = importIssuePayload(
+      {
+        issue_number: 120,
+        title: 'Temporary Spec RFC',
+        body: 'Body text.\n',
+      },
+      { contentDir: tmpDir }
+    );
+    assert.equal(fs.existsSync(imported.targetPath), true);
+
+    const res = unpublishIssuePayload({ issue_number: 120, title: 'Temporary Spec RFC' }, { contentDir: tmpDir });
+    assert.equal(res.removed, true);
+    assert.equal(res.pageTitle, 'Temporary');
+    assert.equal(fs.existsSync(imported.targetPath), false);
+    assert.equal(fs.existsSync(tmpDir), true);
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
+
+test('unpublishIssuePayload removes empty subsection and _index.md when last page is unpublished', () => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'lpx-unpublish-sec-'));
+  try {
+    const imported = importIssuePayload(
+      {
+        issue_number: 121,
+        title: 'Auth Tokens Proposal',
+        body: '---\nsection: rfcs\nslug: auth-tokens\n---\n\nProposal body.\n',
+      },
+      { contentDir: tmpDir }
+    );
+    const sectionDir = path.join(tmpDir, 'rfcs');
+    assert.equal(fs.existsSync(path.join(sectionDir, '_index.md')), true);
+    assert.equal(fs.existsSync(imported.targetPath), true);
+
+    const res = unpublishIssuePayload({ issue_number: 121 }, { contentDir: tmpDir });
+    assert.equal(res.removed, true);
+    assert.equal(fs.existsSync(sectionDir), false);
+    assert.equal(fs.existsSync(tmpDir), true);
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
+
+test('unpublishIssuePayload is a no-op when no matching page exists', () => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'lpx-unpublish-noop-'));
+  try {
+    const res = unpublishIssuePayload({ issue_number: 999, title: 'Missing' }, { contentDir: tmpDir });
+    assert.equal(res.removed, false);
+    assert.equal(res.targetPath, null);
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
+
+test('import-issue CLI unpublishes when ISSUE_PAYLOAD has action=unlabeled and writes GITHUB_OUTPUT', () => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'lpx-unpublish-cli-'));
+  try {
+    const contentDir = path.join(tmpDir, 'content');
+    const outputFile = path.join(tmpDir, 'github_output.txt');
+
+    const imported = importIssuePayload(
+      {
+        issue_number: 130,
+        title: 'CLI Unpublish RFC',
+        body: 'Body text.\n',
+      },
+      { contentDir }
+    );
+    assert.equal(fs.existsSync(imported.targetPath), true);
+
+    const payload = JSON.stringify({
+      issue_number: 130,
+      title: 'CLI Unpublish RFC',
+      action: 'unlabeled',
+    });
+
+    execFileSync('node', ['scripts/import-issue.mjs', '--content-dir', contentDir], {
+      encoding: 'utf8',
+      env: {
+        ...process.env,
+        ISSUE_PAYLOAD: payload,
+        GITHUB_OUTPUT: outputFile,
+      },
+    });
+
+    assert.equal(fs.existsSync(imported.targetPath), false);
+    const outputText = fs.readFileSync(outputFile, 'utf8');
+    assert.match(outputText, /^action=unpublish$/m);
+    assert.match(outputText, /^issue_number=130$/m);
+    assert.match(outputText, /^page_title=CLI Unpublish$/m);
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }

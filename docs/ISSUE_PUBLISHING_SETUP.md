@@ -1,18 +1,20 @@
 # Automated Issue Publishing (`lpx-spec` → `lpx-website`)
 
-This guide explains how to automatically publish and update pages on `liveproductionexchange.org` whenever an issue in `live-production-exchange/lpx-spec` is labeled `website` (or edited while carrying the `website` label).
+This guide explains how to automatically publish, update, and unpublish pages on `liveproductionexchange.org` whenever an issue in `live-production-exchange/lpx-spec` has the `website` label added, is edited while carrying the `website` label, or has the `website` label removed.
 
 ---
 
 ## 1. Architecture Overview
 
-1. A maintainer adds the `website` label to an issue in `live-production-exchange/lpx-spec` (or edits an issue that already has the `website` label).
-2. A GitHub Actions workflow in `lpx-spec` sends a `repository_dispatch` event (`publish-issue`) to `live-production-exchange/lpx-website` containing the issue number, title, and Markdown body.
-3. `.github/workflows/publish-issue.yml` in `lpx-website` runs `npm run import-issue`, executes `npm test` and `npm run build`, and commits & pushes the generated page under `content/2.0/` to `main`.
+1. A maintainer adds the `website` label to an issue in `live-production-exchange/lpx-spec` (or edits an issue that already has it, or removes the `website` label).
+2. A GitHub Actions workflow in `lpx-spec` sends a `repository_dispatch` event to `live-production-exchange/lpx-website`:
+   - `publish-issue` when labeled `website` or edited while labeled `website`
+   - `unpublish-issue` when the `website` label is removed
+3. `.github/workflows/publish-issue.yml` in `lpx-website` runs `npm run import-issue` (or `npm run import-issue -- --unpublish`), executes `npm test` and `npm run build`, and commits & pushes the change under `content/2.0/` to `main`.
 4. Cloudflare automatically deploys the updated site.
 
 > [!NOTE]
-> Re-editing a labeled issue updates the existing page in-place (matched by `source_issue: <number>`), even if the issue title changes, preserving its URL and any existing front matter such as `github_issue`.
+> Re-editing a labeled issue updates the existing page in-place (matched by `source_issue: <number>`), even if the issue title changes, preserving its URL and any existing front matter such as `github_issue`. Removing the `website` label deletes that page (and cleans up an empty subsection directory if it was the last page in it).
 
 ---
 
@@ -42,14 +44,14 @@ In **`live-production-exchange/lpx-spec`**, go to **Settings → Secrets and var
 
 ## 3. Workflow for `live-production-exchange/lpx-spec`
 
-Create `.github/workflows/publish-to-website.yml` in **`live-production-exchange/lpx-spec`**:
+Create (or update) `.github/workflows/publish-to-website.yml` in **`live-production-exchange/lpx-spec`**:
 
 ```yaml
-name: Publish Issue to Website
+name: Sync Issue to Website
 
 on:
   issues:
-    types: [labeled, edited]
+    types: [labeled, edited, unlabeled]
 
 permissions:
   contents: read
@@ -58,10 +60,11 @@ jobs:
   dispatch:
     if: >-
       (github.event.action == 'labeled' && github.event.label.name == 'website') ||
+      (github.event.action == 'unlabeled' && github.event.label.name == 'website') ||
       (github.event.action == 'edited' && contains(github.event.issue.labels.*.name, 'website'))
     runs-on: ubuntu-latest
     steps:
-      - name: Dispatch publish-issue to lpx-website
+      - name: Dispatch issue event to lpx-website
         env:
           DISPATCH_TOKEN: ${{ secrets.LPX_WEBSITE_DISPATCH_TOKEN }}
           ISSUE_NUMBER: ${{ github.event.issue.number }}
@@ -76,24 +79,41 @@ jobs:
             exit 1
           fi
 
-          PAYLOAD=$(jq -n \
-            --argjson issue_number "$ISSUE_NUMBER" \
-            --arg title "$ISSUE_TITLE" \
-            --arg body "$ISSUE_BODY" \
-            --arg html_url "$ISSUE_URL" \
-            --arg action "$EVENT_ACTION" \
-            --arg sender "$SENDER" \
-            '{
-              event_type: "publish-issue",
-              client_payload: {
-                issue_number: $issue_number,
-                title: $title,
-                body: $body,
-                html_url: $html_url,
-                action: $action,
-                sender: $sender
-              }
-            }')
+          if [ "$EVENT_ACTION" = "unlabeled" ]; then
+            PAYLOAD=$(jq -n \
+              --argjson issue_number "$ISSUE_NUMBER" \
+              --arg title "$ISSUE_TITLE" \
+              --arg action "$EVENT_ACTION" \
+              --arg sender "$SENDER" \
+              '{
+                event_type: "unpublish-issue",
+                client_payload: {
+                  issue_number: $issue_number,
+                  title: $title,
+                  action: $action,
+                  sender: $sender
+                }
+              }')
+          else
+            PAYLOAD=$(jq -n \
+              --argjson issue_number "$ISSUE_NUMBER" \
+              --arg title "$ISSUE_TITLE" \
+              --arg body "$ISSUE_BODY" \
+              --arg html_url "$ISSUE_URL" \
+              --arg action "$EVENT_ACTION" \
+              --arg sender "$SENDER" \
+              '{
+                event_type: "publish-issue",
+                client_payload: {
+                  issue_number: $issue_number,
+                  title: $title,
+                  body: $body,
+                  html_url: $html_url,
+                  action: $action,
+                  sender: $sender
+                }
+              }')
+          fi
 
           PAYLOAD_BYTES=$(printf '%s' "$PAYLOAD" | wc -c)
           if [ "$PAYLOAD_BYTES" -gt 60000 ]; then
@@ -113,7 +133,7 @@ jobs:
 
 ## 4. Authoring Tips & Limitations
 
-- **Source tracking (`source_issue`):** `import-issue` sets `source_issue: <issue_number>` in the generated Hugo front matter so subsequent edits to the `lpx-spec` issue update the same page in-place.
+- **Source tracking (`source_issue`):** `import-issue` sets `source_issue: <issue_number>` in the generated Hugo front matter so subsequent edits to the `lpx-spec` issue update the same page in-place, and removing the `website` label removes that page.
 - **Optional RFC comments (`github_issue`):** If you also want Turnstile RFC comments enabled on the published page, include `| GitHub Issue | #16 |` in the leading metadata table or `github_issue: 16` in front matter.
 - **Metadata tables:** A leading Markdown metadata table (`Status`, `Purpose`, `Feedback Requested`) is automatically extracted into Hugo front matter and stripped from the page body, matching `npm run import-v2`.
 - **Optional routing front matter:** You can start an issue body with YAML front matter to customize placement:
