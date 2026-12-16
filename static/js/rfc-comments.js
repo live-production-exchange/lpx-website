@@ -90,6 +90,29 @@ function showStatus(statusEl, variant, message, doc = document) {
   statusEl.appendChild(alert);
 }
 
+function captureEvent(name, properties) {
+  try {
+    if (typeof window !== 'undefined' && window.posthog && typeof window.posthog.capture === 'function') {
+      window.posthog.capture(name, properties);
+    }
+  } catch (_err) {
+    // Analytics must never break the comment form.
+  }
+}
+
+// Sends a structured log line to PostHog Logs via posthog.logger. Only lines
+// emitted through this helper are exported; existing console output is not.
+function logEvent(level, message, attributes) {
+  try {
+    const logger = typeof window !== 'undefined' && window.posthog && window.posthog.logger;
+    if (logger && typeof logger[level] === 'function') {
+      logger[level](message, attributes);
+    }
+  } catch (_err) {
+    // Logging must never break the comment form.
+  }
+}
+
 function resetTurnstile() {
   if (typeof window !== 'undefined' && window.turnstile && typeof window.turnstile.reset === 'function') {
     window.turnstile.reset();
@@ -182,10 +205,21 @@ export function initRfcComments(doc = document, fetchImpl = fetch) {
       if (!response.ok) {
         const message = payload.error || `Unable to submit comment (${response.status}).`;
         showStatus(statusEl, 'danger', message, doc);
+        captureEvent('rfc_comment_submit_failed', {
+          page_slug: pageSlug,
+          reason: 'api_error',
+          status: response.status,
+        });
+        logEvent('warn', 'rfc comment submission rejected', {
+          page_slug: pageSlug,
+          status: response.status,
+        });
         resetTurnstile();
         return;
       }
 
+      captureEvent('rfc_comment_submitted', { page_slug: pageSlug });
+      logEvent('info', 'rfc comment submitted', { page_slug: pageSlug });
       form.reset();
       resetTurnstile();
       showStatus(
@@ -195,6 +229,11 @@ export function initRfcComments(doc = document, fetchImpl = fetch) {
         doc
       );
     } catch (_err) {
+      captureEvent('rfc_comment_submit_failed', {
+        page_slug: pageSlug,
+        reason: 'network_error',
+      });
+      logEvent('error', 'rfc comment submission network error', { page_slug: pageSlug });
       showStatus(
         statusEl,
         'danger',

@@ -1,0 +1,9 @@
+{{- /* PostHog snippet. Built from assets/js/posthog-init.js as an external script because the CSP forbids inline scripts. Config is read from POSTHOG_PROJECT_TOKEN / POSTHOG_HOST (allowed in hugo.toml [security.funcs]); when unset, nothing is emitted. */ -}}
+{{- $token := os.Getenv "POSTHOG_PROJECT_TOKEN" -}}
+{{- $host := os.Getenv "POSTHOG_HOST" | default "https://eu.i.posthog.com" -}}
+{{- if $token -}}
+{{- $init := resources.Get "js/posthog-init.js" | resources.ExecuteAsTemplate "js/posthog-init.js" (dict "token" $token "host" $host) | fingerprint -}}
+<script src="{{ $init.RelPermalink }}"></script>
+{{- else if not hugo.IsProduction -}}
+{{- warnf "POSTHOG_PROJECT_TOKEN variable required by PostHog is missing or un-configured, this causes events to be silently missed. This error stops appearing once POSTHOG_PROJECT_TOKEN is configured" -}}
+{{- end -}}

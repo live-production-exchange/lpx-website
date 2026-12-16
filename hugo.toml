@@ -3,6 +3,10 @@ languageCode = "en-us"
 title = "Live Production Exchange"
 
 
+[security]
+  [security.funcs]
+    getenv = ['^HUGO_', '^CI$', '^POSTHOG_']
+
 [markup]
   [markup.goldmark]
     [markup.goldmark.renderer]

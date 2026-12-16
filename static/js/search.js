@@ -14,12 +14,35 @@ window.addEventListener('DOMContentLoaded', () => {
         filterApplied = true;
     };
 
+    let searchCaptureTimer = null;
+    const captureSearch = (term) => {
+        clearTimeout(searchCaptureTimer);
+        if (!term || !term.trim()) {
+            return;
+        }
+        searchCaptureTimer = setTimeout(() => {
+            try {
+                // Only the query length is sent; the text itself is user input.
+                window.posthog?.capture('site_search_performed', {
+                    term_length: term.trim().length,
+                    search_version: searchVersion || null
+                });
+            } catch (_err) {
+                // Analytics must never break search.
+            }
+        }, 1500);
+    };
+
     if (searchContainer) {
         if (typeof PagefindUI === 'function') {
             pagefind = new PagefindUI({
                 element: '#search',
                 showSubResults: true,
-                showImages: false
+                showImages: false,
+                processTerm: (term) => {
+                    captureSearch(term);
+                    return term;
+                }
             });
 
             if (searchVersion) {

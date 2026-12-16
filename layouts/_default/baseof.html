@@ -21,6 +21,9 @@
 
     <!-- Pagefind UI CSS -->
     <link href="{{ "pagefind/pagefind-ui.css" | relURL }}" rel="stylesheet">
+
+    <!-- PostHog analytics -->
+    {{ partial "posthog.html" . }}
 </head>
 {{ $firstSegment := index (split (strings.TrimPrefix "/" .RelPermalink) "/") 0 }}
 {{ $docVersion := "" }}

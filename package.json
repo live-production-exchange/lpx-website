@@ -6,8 +6,8 @@
     "node": ">=22.12.0"
   },
   "scripts": {
-    "dev": "hugo server -D",
-    "build": "hugo && pagefind --site public",
+    "dev": "node --env-file-if-exists=.env node_modules/hugo-extended/dist/cli.mjs server -D",
+    "build": "node --env-file-if-exists=.env node_modules/hugo-extended/dist/cli.mjs && pagefind --site public",
     "import-v2": "node scripts/import-v2.mjs",
     "import-v2-full": "node scripts/import-v2.mjs ../lpx-tasks/docs",
     "import-issue": "node scripts/import-issue.mjs",
