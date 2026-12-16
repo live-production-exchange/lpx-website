@@ -104,7 +104,12 @@ function captureEvent(name, properties) {
 // emitted through this helper are exported; existing console output is not.
 function logEvent(level, message, attributes) {
   try {
-    const logger = typeof window !== 'undefined' && window.posthog && window.posthog.logger;
+    const posthog = typeof window !== 'undefined' && window.posthog;
+    const logger = posthog && posthog.logger;
+    // Logs must respect the cookie banner choice like captured events do.
+    if (posthog.has_opted_out_capturing?.()) {
+      return;
+    }
     if (logger && typeof logger[level] === 'function') {
       logger[level](message, attributes);
     }

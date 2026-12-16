@@ -225,6 +225,11 @@ a:focus .bi-linkedin,
     height: auto;
 }
 
+/* Cookie banner: above the sticky header, below modals */
+.cookie-banner {
+    z-index: 1045;
+}
+
 /* Code blocks */
 .highlight {
     margin-bottom: 1.25rem;

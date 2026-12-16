@@ -1,0 +1,21 @@
+{{- /* Cookie banner and footer "Cookie settings" link. Only rendered when PostHog is configured (see posthog.html). */ -}}
+{{- if os.Getenv "POSTHOG_PROJECT_TOKEN" -}}
+<footer class="border-top mt-5 py-3">
+  <div class="container small text-body-secondary">
+    <button type="button" class="btn btn-link btn-sm p-0 text-body-secondary" data-cookie-settings>Cookie settings</button>
+  </div>
+</footer>
+
+<div class="cookie-banner position-fixed bottom-0 start-0 end-0 bg-body border-top shadow-lg py-3" role="region" aria-label="Cookie consent" data-cookie-banner hidden>
+  <div class="container d-flex flex-column flex-md-row align-items-md-center gap-3">
+    <p class="mb-0 small flex-grow-1">
+      We'd like to use analytics cookies (PostHog) to understand how this documentation is used and to spot errors, so we can improve it. They're only set if you accept. You can change your choice at any time from <strong>Cookie settings</strong> at the bottom of the page.
+    </p>
+    <div class="d-flex gap-2 flex-shrink-0">
+      <button type="button" class="btn btn-dark btn-sm" data-cookie-choice="denied">Reject</button>
+      <button type="button" class="btn btn-dark btn-sm" data-cookie-choice="granted">Accept</button>
+    </div>
+  </div>
+</div>
+<script src="{{ "js/cookie-consent.js" | relURL }}"></script>
+{{- end -}}
