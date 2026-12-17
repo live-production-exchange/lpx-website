@@ -3,7 +3,7 @@ title: Live Production Exchange
 description: The open-source standard for automating the exchange of live video metadata and scheduling across IP networks.
 ---
 
-{{< hero logo="/assets/images/lpx-logo-colour-yellow.jpg" alt="LPX Logo" title="Live Production Exchange" lead="The open-source standard for automating the exchange of live video metadata and scheduling across IP networks." >}}
+{{< hero logo="/assets/brand/lpx-lockup-yellow.svg" alt="LPX" title="Live Production Exchange" lead="The open-source standard for automating the exchange of live video metadata and scheduling across IP networks." >}}
 
 ---
 

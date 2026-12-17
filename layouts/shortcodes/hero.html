@@ -1,5 +1,5 @@
 <div class="text-center py-5">
-  <img src="{{ .Get "logo" | relURL }}" alt="{{ .Get "alt" | default "LPX Logo" }}" style="max-height: 200px;" class="mb-4 rounded shadow-sm">
+  <img src="{{ .Get "logo" | relURL }}" alt="{{ .Get "alt" | default "LPX" }}" style="height: 120px; width: auto; max-width: 100%;" class="mb-4">
   <h1 class="display-4 fw-bold">{{ .Get "title" | default .Site.Title }}</h1>
   <p class="lead mb-4">{{ .Get "lead" | default .Site.Params.description }}</p>
   <div class="mt-4">
