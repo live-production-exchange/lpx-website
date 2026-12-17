@@ -1,11 +1,24 @@
+/* LPX brand palette (LPX Graphics Pack): Yellow #FFBE00, Grey #5F6368, Black #111111, White #FFFFFF.
+   --lpx-yellow-dark is a darker yellow for text on white, chosen to pass WCAG AA contrast (about 5.3:1). */
 :root, [data-bs-theme="light"], [data-bs-theme="dark"] {
-    --bs-primary: #fbbf0c;
-    --bs-primary-rgb: 251, 191, 12;
-    --bd-purple: #fbbf0c;
-    --bd-accent: #fbbf0c;
-    --lpx-yellow: #fbbf0c;
-    --lpx-yellow-hover: #e0a800;
-    --lpx-yellow-dark: #b8860b;
+    --lpx-yellow: #FFBE00;
+    --lpx-yellow-hover: #E6AB00;
+    --lpx-yellow-active: #CC9600;
+    --lpx-yellow-dark: #8A6500;
+    --lpx-grey: #5F6368;
+    --lpx-grey-dark: #4D5155;
+    --lpx-black: #111111;
+    --bs-primary: var(--lpx-yellow);
+    --bs-primary-rgb: 255, 190, 0;
+    --bs-secondary: var(--lpx-grey);
+    --bs-secondary-rgb: 95, 99, 104;
+    --bs-secondary-color: var(--lpx-grey);
+    --bs-link-color: var(--lpx-yellow-dark);
+    --bs-link-color-rgb: 138, 101, 0;
+    --bs-link-hover-color: #5C4300;
+    --bs-link-hover-color-rgb: 92, 67, 0;
+    --bd-purple: var(--lpx-yellow);
+    --bd-accent: var(--lpx-yellow);
 }
 
 body {
@@ -14,25 +27,37 @@ body {
 
 /* Primary buttons with accessible dark text on yellow */
 .btn-primary {
-    --bs-btn-color: #1a1a1a !important;
-    --bs-btn-bg: #fbbf0c !important;
-    --bs-btn-border-color: #fbbf0c !important;
-    --bs-btn-hover-color: #111111 !important;
-    --bs-btn-hover-bg: #e0a800 !important;
-    --bs-btn-hover-border-color: #d99b00 !important;
-    --bs-btn-focus-shadow-rgb: 251, 191, 12 !important;
-    --bs-btn-active-color: #111111 !important;
-    --bs-btn-active-bg: #d99b00 !important;
-    --bs-btn-active-border-color: #cf9300 !important;
-    color: #1a1a1a !important;
-    background-color: #fbbf0c !important;
-    border-color: #fbbf0c !important;
+    --bs-btn-color: var(--lpx-black) !important;
+    --bs-btn-bg: var(--lpx-yellow) !important;
+    --bs-btn-border-color: var(--lpx-yellow) !important;
+    --bs-btn-hover-color: var(--lpx-black) !important;
+    --bs-btn-hover-bg: var(--lpx-yellow-hover) !important;
+    --bs-btn-hover-border-color: var(--lpx-yellow-hover) !important;
+    --bs-btn-focus-shadow-rgb: 255, 190, 0 !important;
+    --bs-btn-active-color: var(--lpx-black) !important;
+    --bs-btn-active-bg: var(--lpx-yellow-active) !important;
+    --bs-btn-active-border-color: var(--lpx-yellow-active) !important;
+    color: var(--lpx-black) !important;
+    background-color: var(--lpx-yellow) !important;
+    border-color: var(--lpx-yellow) !important;
 }
 
 .btn-primary:hover, .btn-primary:focus {
-    color: #111111 !important;
-    background-color: #e0a800 !important;
-    border-color: #d99b00 !important;
+    color: var(--lpx-black) !important;
+    background-color: var(--lpx-yellow-hover) !important;
+    border-color: var(--lpx-yellow-hover) !important;
+}
+
+.btn-outline-secondary {
+    --bs-btn-color: var(--lpx-grey);
+    --bs-btn-border-color: var(--lpx-grey);
+    --bs-btn-hover-color: #ffffff;
+    --bs-btn-hover-bg: var(--lpx-grey);
+    --bs-btn-hover-border-color: var(--lpx-grey);
+    --bs-btn-active-color: #ffffff;
+    --bs-btn-active-bg: var(--lpx-grey-dark);
+    --bs-btn-active-border-color: var(--lpx-grey-dark);
+    --bs-btn-focus-shadow-rgb: 95, 99, 104;
 }
 
 @media (min-width: 768px) {
@@ -89,17 +114,19 @@ body {
     border-bottom: 1px solid rgba(0, 0, 0, 0.12) !important;
 }
 .bd-navbar .navbar-brand {
-    color: #111111 !important;
+    color: var(--lpx-black) !important;
     font-weight: 700;
 }
 .bd-navbar .navbar-brand img {
+    height: 30px;
+    width: auto;
     transition: transform 0.2s ease-in-out;
 }
 .bd-navbar .navbar-brand:hover img {
     transform: scale(1.08);
 }
 .bd-navbar .nav-link {
-    color: #1a1a1a !important;
+    color: var(--lpx-black) !important;
     font-weight: 600;
 }
 .bd-navbar .nav-link:hover, .bd-navbar .nav-link:focus, .bd-navbar .nav-link.active {
@@ -110,7 +137,7 @@ body {
     position: absolute;
 }
 .bd-navbar button[data-bs-target="#searchModal"] {
-    color: #1a1a1a !important;
+    color: var(--lpx-black) !important;
     background-color: rgba(0, 0, 0, 0.06) !important;
     border-color: rgba(0, 0, 0, 0.25) !important;
 }
@@ -122,7 +149,7 @@ body {
 
 /* Card Titles */
 .hover-card .card-title.text-primary {
-    color: #946c00 !important;
+    color: var(--lpx-yellow-dark) !important;
 }
 .hover-card .card-title.text-primary > i {
     color: var(--bs-primary) !important;
@@ -204,11 +231,11 @@ a:focus .bi-linkedin,
 /* Version Dropdown */
 .active-version-item {
     background-color: var(--bs-primary) !important;
-    color: #1a1a1a !important;
+    color: var(--lpx-black) !important;
 }
 .active-version-item:hover {
     background-color: var(--lpx-yellow-hover) !important;
-    color: #111111 !important;
+    color: var(--lpx-black) !important;
 }
 
 /* Mermaid diagrams */

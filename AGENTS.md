@@ -20,6 +20,9 @@ You are working on the documentation website for the **Live Production Exchange 
 2. **Styling & Theming:**
    - The site uses a modern, sleek design language based on Bootstrap 5 with the `Inter` font.
    - **Do not hardcode colors** in a way that breaks visibility. Rely on Bootstrap 5's CSS variables (e.g., `--bs-primary`) where possible.
+ - **Brand (LPX Graphics Pack):** Yellow `#FFBE00` (`--lpx-yellow`), Grey `#5F6368` (`--lpx-grey`), Black `#111111` (`--lpx-black`), White `#FFFFFF`. Use `--lpx-yellow-dark` (`#8A6500`) for yellow-toned text on white, because plain yellow fails contrast there. Use black text on yellow backgrounds, never white.
+ - **Logos** live in `static/assets/brand/`: `lpx-lockup-{yellow,grey,white,black}.svg` (symbol plus wordmark), `lpx-icon-*.svg` (symbol only), `favicon.svg`, and the PNG favicons and social card. The files in `brand/pack/` are the originals as supplied. Prefer the web-ready SVGs: the originals' "transparent" files fill the play-button cutout with solid white, and their icons are off-centre. Regenerate the SVGs with `node scripts/build-brand-assets.mjs`.
+ - Use the yellow lockup on white, the black lockup on the yellow navbar, and the white lockup on grey or dark backgrounds. Do not recolour, stretch or add effects to the logo.
    
 3. **Writing Documentation:**
    - Use Hugo's built-in shortcodes or custom shortcodes (e.g., `{{< card >}}`, `{{< cardgrid >}}`, `{{< caution >}}`) in Markdown files to enhance documentation formatting.
